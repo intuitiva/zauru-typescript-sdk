@@ -131,6 +131,6 @@ describe("handlePossibleAxiosErrors", () => {
       return "ok";
     }, 0.05);
     assert.equal(result.error, true);
-    assert.match(result.userMsg ?? "", /Timeout skipped after 0.05 seconds/);
+    assert.match(result.userMsg ?? "", /TIMEOUT:0\.05s/);
   });
 });

@@ -880,6 +880,36 @@ export const sortByProperty = (array: any[], property: string) => {
   });
 };
 
+export type SwallowedHttpErrorReport = {
+  userMsg: string;
+  timeout: boolean;
+  error: unknown;
+};
+
+type SwallowedHttpErrorReporter = (report: SwallowedHttpErrorReport) => void;
+
+let swallowedHttpErrorReporter: SwallowedHttpErrorReporter | undefined;
+
+/**
+ * The CloudWatch server logger registers here so timeouts swallowed by
+ * {@link handlePossibleAxiosErrors} still reach `<APP_ENV>/server`.
+ * `common` stays free of the AWS SDK.
+ */
+export function setSwallowedHttpErrorReporter(
+  reporter?: SwallowedHttpErrorReporter,
+): void {
+  swallowedHttpErrorReporter = reporter;
+}
+
+function reportSwallowedHttpError(report: SwallowedHttpErrorReport): void {
+  if (!swallowedHttpErrorReporter) return;
+  try {
+    swallowedHttpErrorReporter(report);
+  } catch {
+    // Reporting must never break the HTTP helper.
+  }
+}
+
 /**
  * Handle web app table actions and return a response with a consistent format.
  * @param action A function that returns a Promise of type T.
@@ -928,11 +958,15 @@ export async function handlePossibleAxiosErrors<T>(
     const isTimeout =
       error instanceof Error &&
       (error as Error & { isTimeout?: boolean }).isTimeout === true;
+    const userMsg = isTimeout
+      ? `${(error as Error).message} (la consulta no terminó a tiempo)`
+      : `Error message: ${error?.toString()}`;
+    if (isTimeout) {
+      reportSwallowedHttpError({ userMsg, timeout: true, error });
+    }
     return {
       error: true,
-      userMsg: isTimeout
-        ? `${(error as Error).message} (la consulta no terminó a tiempo)`
-        : `Error message: ${error?.toString()}`,
+      userMsg,
       timeout: isTimeout,
     } as AxiosUtilsResponse<T>;
   }
