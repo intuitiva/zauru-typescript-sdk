@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.37.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.36.7...@zauru-sdk/utils@6.37.0) (2026-11-25)
+
+
+### Features
+
+* no silenciar timeouts abortados en CloudWatch server ([ee0178b](https://github.com/intuitiva/zauru-typescript-sdk/commit/ee0178b4111d2ceab9d24c103cdb3531c2ff6d60))
+
+
+
+
+
 ## [6.36.7](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.36.6...@zauru-sdk/utils@6.36.7) (2026-11-19)
 
 **Note:** Version bump only for package @zauru-sdk/utils

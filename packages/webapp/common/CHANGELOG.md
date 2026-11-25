@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.18.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/common@6.17.1...@zauru-sdk/common@6.18.0) (2026-11-25)
+
+
+### Features
+
+* reportar timeouts tragados de handlePossibleAxiosErrors ([284def1](https://github.com/intuitiva/zauru-typescript-sdk/commit/284def121e22d59a023de69201c6247b4238f1c1))
+
+
+
+
+
 ## [6.17.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/common@6.17.0...@zauru-sdk/common@6.17.1) (2026-11-19)
 
 **Note:** Version bump only for package @zauru-sdk/common
