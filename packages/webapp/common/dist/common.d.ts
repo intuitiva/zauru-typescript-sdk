@@ -184,6 +184,18 @@ export declare const labServicePattern: RegExp;
 export declare const labFormPatter: RegExp;
 export declare function capitalLetter(str?: string): string;
 export declare const sortByProperty: (array: any[], property: string) => any[];
+export type SwallowedHttpErrorReport = {
+    userMsg: string;
+    timeout: boolean;
+    error: unknown;
+};
+type SwallowedHttpErrorReporter = (report: SwallowedHttpErrorReport) => void;
+/**
+ * The CloudWatch server logger registers here so timeouts swallowed by
+ * {@link handlePossibleAxiosErrors} still reach `<APP_ENV>/server`.
+ * `common` stays free of the AWS SDK.
+ */
+export declare function setSwallowedHttpErrorReporter(reporter?: SwallowedHttpErrorReporter): void;
 /**
  * Handle web app table actions and return a response with a consistent format.
  * @param action A function that returns a Promise of type T.
@@ -232,3 +244,4 @@ export declare function parseCode(code: string): {
     date: Date;
     suffix: string | null;
 };
+export {};

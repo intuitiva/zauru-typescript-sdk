@@ -1,4 +1,5 @@
 import { CloudWatchLogsClient, CreateLogGroupCommand, CreateLogStreamCommand, DescribeLogStreamsCommand, PutLogEventsCommand, ResourceAlreadyExistsException, InvalidSequenceTokenException, DataAlreadyAcceptedException, } from "@aws-sdk/client-cloudwatch-logs";
+import { setSwallowedHttpErrorReporter } from "@zauru-sdk/common";
 /**
  * Server logger for AWS CloudWatch Logs, with `console.*` as a fallback so
  * events still appear in the host (Netlify) logs.
@@ -68,6 +69,7 @@ function keepIsolateAlive(work) {
     try {
         g.waitUntil?.(work);
         g.Netlify?.waitUntil?.(work);
+        g.Netlify?.context?.waitUntil?.(work);
     }
     catch {
         // Hosts without waitUntil still await in the request path.
@@ -108,6 +110,15 @@ export function installProcessErrorHandlers() {
     });
     process.on("uncaughtException", (err) => {
         report("uncaughtException", err);
+    });
+    setSwallowedHttpErrorReporter(({ userMsg, timeout, error }) => {
+        const err = error instanceof Error ? error : new Error(userMsg);
+        void logError("server", {
+            message: userMsg,
+            stack: err.stack,
+            source: timeout ? "httpTimeout" : "httpError",
+            ...(timeout ? { category: "timeout" } : {}),
+        });
     });
 }
 function resolveAwsCreds() {
