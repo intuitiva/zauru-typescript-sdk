@@ -42,7 +42,9 @@ export async function handleError(
   error: unknown,
   { request }: { request: Request },
 ): Promise<void> {
-  if (request.signal.aborted) return;
+  // Do not skip `request.signal.aborted`. Netlify and Remix abort the
+  // request when the function times out; that is the log we need on
+  // `<APP_ENV>/server`. Client navigations still show up as <500 responses.
   if (isRouteErrorResponse(error) && error.status < 500) return;
 
   const rawMessage =
@@ -56,7 +58,7 @@ export async function handleError(
 
   // Los timeouts de `handlePossibleAxiosErrors` llegan como `TIMEOUT:25s`.
   // Se marcan aparte para poder filtrarlos y alertar sobre ellos sin ruido.
-  const isTimeout = rawMessage.startsWith("TIMEOUT:");
+  const isTimeout = /TIMEOUT:\d/.test(rawMessage);
 
   await logError("server", {
     message: rawMessage,

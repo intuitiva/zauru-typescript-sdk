@@ -8,6 +8,7 @@ import {
   InvalidSequenceTokenException,
   DataAlreadyAcceptedException,
 } from "@aws-sdk/client-cloudwatch-logs";
+import { setSwallowedHttpErrorReporter } from "@zauru-sdk/common";
 
 /**
  * Server logger for AWS CloudWatch Logs, with `console.*` as a fallback so
@@ -91,11 +92,15 @@ function envTrim(name: string): string | undefined {
 function keepIsolateAlive(work: Promise<unknown>): void {
   const g = globalThis as {
     waitUntil?: (promise: Promise<unknown>) => void;
-    Netlify?: { waitUntil?: (promise: Promise<unknown>) => void };
+    Netlify?: {
+      waitUntil?: (promise: Promise<unknown>) => void;
+      context?: { waitUntil?: (promise: Promise<unknown>) => void };
+    };
   };
   try {
     g.waitUntil?.(work);
     g.Netlify?.waitUntil?.(work);
+    g.Netlify?.context?.waitUntil?.(work);
   } catch {
     // Hosts without waitUntil still await in the request path.
   }
@@ -139,6 +144,16 @@ export function installProcessErrorHandlers(): void {
   });
   process.on("uncaughtException", (err) => {
     report("uncaughtException", err);
+  });
+
+  setSwallowedHttpErrorReporter(({ userMsg, timeout, error }) => {
+    const err = error instanceof Error ? error : new Error(userMsg);
+    void logError("server", {
+      message: userMsg,
+      stack: err.stack,
+      source: timeout ? "httpTimeout" : "httpError",
+      ...(timeout ? { category: "timeout" } : {}),
+    });
   });
 }
 
