@@ -10,9 +10,10 @@ const source = readFileSync(
 );
 
 describe("zauru-discharges PDF", () => {
-  it("When generating a cheque PDF, it should use discharge_template_id and discharges/gen_print_all", () => {
+  it("When generating a cheque PDF, it should use discharge_template_id and discharges/gen_print_selected", () => {
     assert.match(source, /discharge_template_id/);
-    assert.match(source, /\/purchases\/discharges\/gen_print_all\.json/);
+    assert.match(source, /\/purchases\/discharges\/gen_print_selected\.json/);
+    assert.equal(source.includes("gen_print_all"), false);
     assert.equal(source.includes("consolidated_template_id"), false);
     assert.equal(source.includes("consolidates/gen_print_all"), false);
   });

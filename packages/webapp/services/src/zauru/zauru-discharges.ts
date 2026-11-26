@@ -3,7 +3,6 @@ import {
   AxiosUtilsResponse,
   CreateDischargeDetailsBody,
   DischargeDetailGraphQL,
-  GeneratePDFBody,
   GenerateSelectedDischargesPDFBody,
   NewDischargeBody,
   PDFResult,
@@ -93,33 +92,6 @@ export const deleteDischarge = async (
   return handlePossibleAxiosErrors(async () => {
     await httpZauru.delete(`/purchases/discharges/${id}.json`, { headers });
     return true;
-  });
-};
-
-/**
- * generateDischargePDF
- * @param headers
- * @param body
- */
-export const generateDischargePDF = async (
-  headers: any,
-  session: Session,
-  body: GeneratePDFBody
-): Promise<AxiosUtilsResponse<{ status: number; zid: number }>> => {
-  return handlePossibleAxiosErrors(async () => {
-    const { discharge_template_id } = await getVariablesByName(
-      headers,
-      session,
-      ["discharge_template_id"]
-    );
-    body.print_template = discharge_template_id;
-    const response = await httpZauru.post<{ status: number; zid: number }>(
-      "/purchases/discharges/gen_print_all.json",
-      body,
-      { headers }
-    );
-
-    return response.data;
   });
 };
 
