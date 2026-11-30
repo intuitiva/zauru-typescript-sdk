@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.8.23](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/redux@6.8.22...@zauru-sdk/redux@6.8.23) (2026-11-30)
+
+**Note:** Version bump only for package @zauru-sdk/redux
+
+
+
+
+
 ## [6.8.22](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/redux@6.8.21...@zauru-sdk/redux@6.8.22) (2026-11-19)
 
 **Note:** Version bump only for package @zauru-sdk/redux

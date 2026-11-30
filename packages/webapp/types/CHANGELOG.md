@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.48.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.47.0...@zauru-sdk/types@6.48.0) (2026-11-30)
+
+
+### Features
+
+* agregar getDischarge y updateDischarge en el SDK ([7f7d004](https://github.com/intuitiva/zauru-typescript-sdk/commit/7f7d004d36b8a8f8838bc58d2752756243cc0106))
+
+
+
+
+
 # [6.47.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.46.0...@zauru-sdk/types@6.47.0) (2026-11-19)
 
 
