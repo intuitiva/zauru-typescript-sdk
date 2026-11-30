@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.37.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.36.0...@zauru-sdk/services@6.37.0) (2026-11-30)
+
+
+### Features
+
+* leer un egreso por id con GraphQL ([3087796](https://github.com/intuitiva/zauru-typescript-sdk/commit/30877962ab1be7bd76b175dd3bea6b82288e122d))
+
+
+
+
+
 # [6.36.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.35.2...@zauru-sdk/services@6.36.0) (2026-11-30)
 
 

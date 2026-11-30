@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.4.26](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/hooks@6.4.25...@zauru-sdk/hooks@6.4.26) (2026-11-30)
+
+**Note:** Version bump only for package @zauru-sdk/hooks
+
+
+
+
+
 ## [6.4.25](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/hooks@6.4.24...@zauru-sdk/hooks@6.4.25) (2026-11-30)
 
 **Note:** Version bump only for package @zauru-sdk/hooks
