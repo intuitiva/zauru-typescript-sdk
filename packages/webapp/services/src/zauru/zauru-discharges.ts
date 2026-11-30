@@ -7,6 +7,7 @@ import {
   NewDischargeBody,
   PDFResult,
   PurchaseOrderGraphQL,
+  UpdateDischargeBody,
 } from "@zauru-sdk/types";
 import { getGraphQLAPIHeaders, getVariablesByName } from "../common.js";
 import { arrayToObject, handlePossibleAxiosErrors } from "@zauru-sdk/common";
@@ -91,6 +92,50 @@ export const deleteDischarge = async (
 ): Promise<AxiosUtilsResponse<boolean>> => {
   return handlePossibleAxiosErrors(async () => {
     await httpZauru.delete(`/purchases/discharges/${id}.json`, { headers });
+    return true;
+  });
+};
+
+/**
+ * GET /purchases/discharges/:id.json
+ */
+export const getDischarge = async (
+  headers: any,
+  id: number | string,
+): Promise<
+  AxiosUtilsResponse<{
+    id: number;
+    receipt?: string | null;
+    reference?: string | null;
+    memo?: string | null;
+  }>
+> => {
+  return handlePossibleAxiosErrors(async () => {
+    const response = await httpZauru.get<{
+      id: number;
+      receipt?: string | null;
+      reference?: string | null;
+      memo?: string | null;
+    }>(`/purchases/discharges/${id}.json`, { headers });
+    return response.data;
+  });
+};
+
+/**
+ * PUT /purchases/discharges/:id.json
+ * Shallow update: receipt, reference, memo. Does not touch details or amounts.
+ */
+export const updateDischarge = async (
+  headers: any,
+  id: number | string,
+  body: UpdateDischargeBody,
+): Promise<AxiosUtilsResponse<boolean>> => {
+  return handlePossibleAxiosErrors(async () => {
+    await httpZauru.put(
+      `/purchases/discharges/${id}.json`,
+      { discharge: body },
+      { headers },
+    );
     return true;
   });
 };

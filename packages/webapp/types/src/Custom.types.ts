@@ -281,6 +281,13 @@ export type CreateDischargeDetailsBody = {
   details: { purchase_order_id: number; amount: number }[];
 };
 
+/** Campos que `PUT /purchases/discharges/:id` permite sin rearmar el egreso. */
+export type UpdateDischargeBody = {
+  reference?: string;
+  receipt?: string;
+  memo?: string;
+};
+
 export type CreateEntryBody = {
   date: string;
   reference?: string;
