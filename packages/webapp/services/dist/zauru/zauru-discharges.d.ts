@@ -1,5 +1,5 @@
 import type { Session } from "@remix-run/node";
-import { AxiosUtilsResponse, CreateDischargeDetailsBody, DischargeDetailGraphQL, GeneratePDFBody, GenerateSelectedDischargesPDFBody, NewDischargeBody, PDFResult } from "@zauru-sdk/types";
+import { AxiosUtilsResponse, CreateDischargeDetailsBody, DischargeDetailGraphQL, GenerateSelectedDischargesPDFBody, NewDischargeBody, PDFResult, UpdateDischargeBody } from "@zauru-sdk/types";
 /**
  *
  * @param headers
@@ -20,14 +20,19 @@ export declare const createDischargeFromDetails: (headers: any, body: CreateDisc
  */
 export declare const deleteDischarge: (headers: any, id: number | string) => Promise<AxiosUtilsResponse<boolean>>;
 /**
- * generateDischargePDF
- * @param headers
- * @param body
+ * GET /purchases/discharges/:id.json
  */
-export declare const generateDischargePDF: (headers: any, session: Session, body: GeneratePDFBody) => Promise<AxiosUtilsResponse<{
-    status: number;
-    zid: number;
+export declare const getDischarge: (headers: any, id: number | string) => Promise<AxiosUtilsResponse<{
+    id: number;
+    receipt?: string | null;
+    reference?: string | null;
+    memo?: string | null;
 }>>;
+/**
+ * PUT /purchases/discharges/:id.json
+ * Shallow update: receipt, reference, memo. Does not touch details or amounts.
+ */
+export declare const updateDischarge: (headers: any, id: number | string, body: UpdateDischargeBody) => Promise<AxiosUtilsResponse<boolean>>;
 /**
  * POST /purchases/discharges/gen_print_selected.json
  * Mass-print the given discharge ids, preserving order.

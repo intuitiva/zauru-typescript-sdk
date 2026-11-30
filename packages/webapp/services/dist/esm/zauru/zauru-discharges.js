@@ -51,16 +51,22 @@ export const deleteDischarge = async (headers, id) => {
     });
 };
 /**
- * generateDischargePDF
- * @param headers
- * @param body
+ * GET /purchases/discharges/:id.json
  */
-export const generateDischargePDF = async (headers, session, body) => {
+export const getDischarge = async (headers, id) => {
     return handlePossibleAxiosErrors(async () => {
-        const { discharge_template_id } = await getVariablesByName(headers, session, ["discharge_template_id"]);
-        body.print_template = discharge_template_id;
-        const response = await httpZauru.post("/purchases/discharges/gen_print_all.json", body, { headers });
+        const response = await httpZauru.get(`/purchases/discharges/${id}.json`, { headers });
         return response.data;
+    });
+};
+/**
+ * PUT /purchases/discharges/:id.json
+ * Shallow update: receipt, reference, memo. Does not touch details or amounts.
+ */
+export const updateDischarge = async (headers, id, body) => {
+    return handlePossibleAxiosErrors(async () => {
+        await httpZauru.put(`/purchases/discharges/${id}.json`, { discharge: body }, { headers });
+        return true;
     });
 };
 /**
