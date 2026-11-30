@@ -19,16 +19,24 @@ export declare const createDischargeFromDetails: (headers: any, body: CreateDisc
  * DELETE /purchases/discharges/:id.json — voids the discharge and restores PO dues.
  */
 export declare const deleteDischarge: (headers: any, id: number | string) => Promise<AxiosUtilsResponse<boolean>>;
-/**
- * GraphQL `discharges` by id (receipt, reference, memo).
- * @param graphqlHeaders headers GraphQL de la entidad (ver `withSelectedEntity`).
- */
-export declare const getDischargeWithGraphQLHeaders: (graphqlHeaders: Record<string, string>, id: number | string) => Promise<AxiosUtilsResponse<{
+type DischargeById = {
     id: number;
     receipt?: string | null;
     reference?: string | null;
     memo?: string | null;
-} | null>>;
+};
+/**
+ * getDischarge
+ * GraphQL `discharges` by id (receipt, reference, memo).
+ * @param session
+ * @param id
+ */
+export declare function getDischarge(session: Session, id: number | string): Promise<AxiosUtilsResponse<DischargeById>>;
+/**
+ * Igual que `getDischarge`, con headers GraphQL de la entidad
+ * seleccionada (ver `withSelectedEntity`).
+ */
+export declare const getDischargeWithGraphQLHeaders: (graphqlHeaders: Record<string, string>, id: number | string) => Promise<AxiosUtilsResponse<DischargeById>>;
 /**
  * PUT /purchases/discharges/:id.json
  * Shallow update: receipt, reference, memo. Does not touch details or amounts.
@@ -69,3 +77,4 @@ export declare const getDischargeByReferenceWithGraphQLHeaders: (graphqlHeaders:
     reference: string;
     amount: number;
 } | null>>;
+export {};

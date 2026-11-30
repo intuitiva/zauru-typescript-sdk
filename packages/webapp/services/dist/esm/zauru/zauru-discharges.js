@@ -50,18 +50,35 @@ export const deleteDischarge = async (headers, id) => {
         return true;
     });
 };
+const fetchDischargeById = async (graphqlHeaders, id) => {
+    const response = await httpGraphQLAPI.post("", { query: getDischargeByIdStringQuery(id) }, { headers: graphqlHeaders });
+    if (response.data?.errors?.length) {
+        throw new Error(response.data.errors.map((error) => error.message).join(";"));
+    }
+    const discharge = response.data?.data?.discharges?.[0];
+    if (!discharge) {
+        throw new Error("No se encontró ningún desembolso con este id: " + id);
+    }
+    return discharge;
+};
 /**
+ * getDischarge
  * GraphQL `discharges` by id (receipt, reference, memo).
- * @param graphqlHeaders headers GraphQL de la entidad (ver `withSelectedEntity`).
+ * @param session
+ * @param id
+ */
+export async function getDischarge(session, id) {
+    return handlePossibleAxiosErrors(async () => {
+        const headers = await getGraphQLAPIHeaders(session);
+        return fetchDischargeById(headers, id);
+    });
+}
+/**
+ * Igual que `getDischarge`, con headers GraphQL de la entidad
+ * seleccionada (ver `withSelectedEntity`).
  */
 export const getDischargeWithGraphQLHeaders = (graphqlHeaders, id) => {
-    return handlePossibleAxiosErrors(async () => {
-        const response = await httpGraphQLAPI.post("", { query: getDischargeByIdStringQuery(id) }, { headers: graphqlHeaders });
-        if (response.data?.errors?.length) {
-            throw new Error(response.data.errors.map((error) => error.message).join(";"));
-        }
-        return response.data?.data?.discharges?.[0] ?? null;
-    });
+    return handlePossibleAxiosErrors(async () => fetchDischargeById(graphqlHeaders, id));
 };
 /**
  * PUT /purchases/discharges/:id.json
