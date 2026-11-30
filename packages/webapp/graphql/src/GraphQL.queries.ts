@@ -2689,6 +2689,20 @@ query getDischargesByReference {
 }
 `;
 
+export const getDischargeByIdStringQuery = (id: number | string) => {
+  const dischargeId = requirePositiveInt(Number(id), "discharge id");
+  return `
+query getDischargeById {
+  discharges(where: { id: { _eq: ${dischargeId} } }, limit: 1) {
+    id
+    receipt
+    reference
+    memo
+  }
+}
+`;
+};
+
 /** Items de la entidad seleccionada por código exacto. */
 export const getItemByCodeStringQuery = (code: string) => `
 query getItemByCode {
