@@ -1,6 +1,6 @@
 import { getGraphQLAPIHeaders, getVariablesByName } from "../common.js";
 import { arrayToObject, handlePossibleAxiosErrors } from "@zauru-sdk/common";
-import { getDischargeDetailsByPurchaseOrderIdsStringQuery, getDischargeMethodsStringQuery, getDischargesByReferenceStringQuery, } from "@zauru-sdk/graphql";
+import { getDischargeByIdStringQuery, getDischargeDetailsByPurchaseOrderIdsStringQuery, getDischargeMethodsStringQuery, getDischargesByReferenceStringQuery, } from "@zauru-sdk/graphql";
 import { httpGraphQLAPI } from "./httpGraphQL.js";
 import { httpZauru } from "./httpZauru.js";
 /**
@@ -51,12 +51,16 @@ export const deleteDischarge = async (headers, id) => {
     });
 };
 /**
- * GET /purchases/discharges/:id.json
+ * GraphQL `discharges` by id (receipt, reference, memo).
+ * @param graphqlHeaders headers GraphQL de la entidad (ver `withSelectedEntity`).
  */
-export const getDischarge = async (headers, id) => {
+export const getDischargeWithGraphQLHeaders = (graphqlHeaders, id) => {
     return handlePossibleAxiosErrors(async () => {
-        const response = await httpZauru.get(`/purchases/discharges/${id}.json`, { headers });
-        return response.data;
+        const response = await httpGraphQLAPI.post("", { query: getDischargeByIdStringQuery(id) }, { headers: graphqlHeaders });
+        if (response.data?.errors?.length) {
+            throw new Error(response.data.errors.map((error) => error.message).join(";"));
+        }
+        return response.data?.data?.discharges?.[0] ?? null;
     });
 };
 /**

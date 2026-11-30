@@ -204,6 +204,7 @@ export type DischargeGraphQL = {
     id: number;
     date?: string;
     memo?: string | null;
+    receipt?: string | null;
     reference?: string | null;
     voided?: boolean;
     draft?: boolean;

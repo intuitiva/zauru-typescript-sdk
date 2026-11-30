@@ -20,14 +20,15 @@ export declare const createDischargeFromDetails: (headers: any, body: CreateDisc
  */
 export declare const deleteDischarge: (headers: any, id: number | string) => Promise<AxiosUtilsResponse<boolean>>;
 /**
- * GET /purchases/discharges/:id.json
+ * GraphQL `discharges` by id (receipt, reference, memo).
+ * @param graphqlHeaders headers GraphQL de la entidad (ver `withSelectedEntity`).
  */
-export declare const getDischarge: (headers: any, id: number | string) => Promise<AxiosUtilsResponse<{
+export declare const getDischargeWithGraphQLHeaders: (graphqlHeaders: Record<string, string>, id: number | string) => Promise<AxiosUtilsResponse<{
     id: number;
     receipt?: string | null;
     reference?: string | null;
     memo?: string | null;
-}>>;
+} | null>>;
 /**
  * PUT /purchases/discharges/:id.json
  * Shallow update: receipt, reference, memo. Does not touch details or amounts.
