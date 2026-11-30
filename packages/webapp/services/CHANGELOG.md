@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.38.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.37.0...@zauru-sdk/services@6.38.0) (2026-11-30)
+
+
+### Features
+
+* getDischarge toma session y deriva headers GraphQL ([73b1e7b](https://github.com/intuitiva/zauru-typescript-sdk/commit/73b1e7b17d6b98425b4e994db0469c1b9ec3143e))
+
+
+
+
+
 # [6.37.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.36.0...@zauru-sdk/services@6.37.0) (2026-11-30)
 
 
