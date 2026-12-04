@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.38.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.37.3...@zauru-sdk/utils@6.38.0) (2026-12-04)
+
+
+### Features
+
+* cachear el acceso RBAC por empleado en cada instancia ([69abf3c](https://github.com/intuitiva/zauru-typescript-sdk/commit/69abf3cb36906cbab809bcbb6e289054032b3d31))
+
+
+
+
+
 ## [6.37.3](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.37.2...@zauru-sdk/utils@6.37.3) (2026-11-30)
 
 **Note:** Version bump only for package @zauru-sdk/utils
