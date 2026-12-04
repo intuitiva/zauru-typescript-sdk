@@ -4,7 +4,9 @@ export type ChatwootUser = {
     name?: string;
     companyName?: string;
     avatarUrl?: string;
+    description?: string;
     customAttributes?: Record<string, string | number | boolean | null | undefined>;
+    conversationAttributes?: Record<string, string | number | boolean | null | undefined>;
 };
 export type ChatwootWidgetProps = {
     websiteToken: string;
