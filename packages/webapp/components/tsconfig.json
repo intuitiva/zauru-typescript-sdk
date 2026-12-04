@@ -11,8 +11,16 @@
     "baseUrl": ".",
     "outDir": "./dist",
     "rootDir": "./src",
+    // pnpm hoistea @types/react@19 (de packages/appocus/*) a
+    // node_modules/.pnpm/node_modules, y los tipos de @remix-run/react
+    // (React 18) resuelven desde ahí. Sin este pin, TS compara dos
+    // declaraciones de ReactNode y todo JSX falla con TS2786.
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/client": ["./node_modules/@types/react-dom/client"]
     }
   }
 }
