@@ -1488,4 +1488,9 @@ export type WebappRbacConfig = {
   employeeRolesTableVar: string;
   allPermissionKeys: readonly string[];
   superAdminEmailSuffixes?: readonly string[];
+  /**
+   * How long a resolved access context is reused per employee. Defaults to 60s.
+   * Set to `0` to query on every call.
+   */
+  accessCacheTtlMs?: number;
 };

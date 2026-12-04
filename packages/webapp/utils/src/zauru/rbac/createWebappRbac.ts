@@ -27,8 +27,15 @@ import {
   isValidPermissionKey,
   normalizePermissionKeys,
 } from "./catalog.js";
+import { createAccessCache } from "./accessCache.js";
 
 const deletedAt = () => new Date().toISOString();
+
+/**
+ * Access rarely changes between two page loads. A minute keeps permission edits
+ * a step away from taking effect while removing the per-catalog RBAC queries.
+ */
+const DEFAULT_ACCESS_CACHE_TTL_MS = 60_000;
 
 const toNumber = (value: unknown): number => {
   const parsed = Number(value);
@@ -173,12 +180,18 @@ export function createWebappRbac(config: WebappRbacConfig) {
         throw new Error("El nombre del rol es requerido.");
       }
       const { rolesTableId } = await getTableIds(headers, session);
-      return createWebAppTableRegister<WebappRole>(headers, rolesTableId, {
-        name,
-        description: body.description?.trim() ?? "",
-        permission_keys: sanitizeKeys(body.permission_keys),
-        fechaEliminacion: "",
-      });
+      const created = await createWebAppTableRegister<WebappRole>(
+        headers,
+        rolesTableId,
+        {
+          name,
+          description: body.description?.trim() ?? "",
+          permission_keys: sanitizeKeys(body.permission_keys),
+          fechaEliminacion: "",
+        },
+      );
+      invalidateAccessCache();
+      return created;
     });
 
   const updateRole = (
@@ -205,12 +218,14 @@ export function createWebappRbac(config: WebappRbacConfig) {
             : sanitizeKeys(current.data.permission_keys),
         fechaEliminacion: current.data.fechaEliminacion ?? "",
       };
-      return updateWebAppTableRegister<WebappRole>(
+      const updated = await updateWebAppTableRegister<WebappRole>(
         headers,
         rolesTableId,
         roleId,
         next,
       );
+      invalidateAccessCache();
+      return updated;
     });
 
   const deleteRole = (
@@ -238,7 +253,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
       if (current.error || !current.data) {
         throw new Error("El rol no existe.");
       }
-      return updateWebAppTableRegister<WebappRole>(
+      const deleted = await updateWebAppTableRegister<WebappRole>(
         headers,
         rolesTableId,
         roleId,
@@ -248,6 +263,8 @@ export function createWebappRbac(config: WebappRbacConfig) {
           fechaEliminacion: deletedAt(),
         },
       );
+      invalidateAccessCache();
+      return deleted;
     });
 
   const syncRolePermissionKeys = (
@@ -289,7 +306,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
             updated_at: "",
           };
         }
-        return updateWebAppTableRegister<WebappEmployeeRole>(
+        const removed = await updateWebAppTableRegister<WebappEmployeeRole>(
           headers,
           employeeRolesTableId,
           current.id,
@@ -298,6 +315,8 @@ export function createWebappRbac(config: WebappRbacConfig) {
             fechaEliminacion: deletedAt(),
           },
         );
+        invalidateAccessCache(employeeId);
+        return removed;
       }
 
       const payload = {
@@ -309,22 +328,26 @@ export function createWebappRbac(config: WebappRbacConfig) {
       };
 
       if (current) {
-        return updateWebAppTableRegister<WebappEmployeeRole>(
+        const updated = await updateWebAppTableRegister<WebappEmployeeRole>(
           headers,
           employeeRolesTableId,
           current.id,
           payload,
         );
+        invalidateAccessCache(employeeId);
+        return updated;
       }
 
-      return createWebAppTableRegister<WebappEmployeeRole>(
+      const created = await createWebAppTableRegister<WebappEmployeeRole>(
         headers,
         employeeRolesTableId,
         payload,
       );
+      invalidateAccessCache(employeeId);
+      return created;
     });
 
-  const resolveAccess = async (
+  const resolveAccessUncached = async (
     headers: any,
     session: Session,
   ): Promise<WebappAccessContext | null> => {
@@ -379,6 +402,45 @@ export function createWebappRbac(config: WebappRbacConfig) {
       assignment: assignment.data,
       permissionKeys: sanitizeKeys(role.data.permission_keys),
     };
+  };
+
+  const accessCache = createAccessCache<WebappAccessContext | null>({
+    ttlMs: config.accessCacheTtlMs ?? DEFAULT_ACCESS_CACHE_TTL_MS,
+  });
+
+  /**
+   * Access is identical for every loader of the same employee, so a page with
+   * ten catalogs resolves it once. Keyed by employee + email: two users never
+   * share an entry, and a session without employee_id is not cached.
+   */
+  const accessCacheKey = (session: Session): string | null => {
+    const employeeId = toNumber(session.get("employee_id"));
+    if (!employeeId) return null;
+    const email = String(session.get("email") ?? "").toLowerCase();
+    return `${employeeId}:${email}`;
+  };
+
+  const resolveAccess = async (
+    headers: any,
+    session: Session,
+  ): Promise<WebappAccessContext | null> => {
+    const superAdmin = isSuperAdminEmail(
+      String(session.get("email") ?? ""),
+      suffixes,
+    );
+    if (superAdmin) return resolveAccessUncached(headers, session);
+    return accessCache.read(accessCacheKey(session), () =>
+      resolveAccessUncached(headers, session),
+    );
+  };
+
+  /** Drops cached access so a permission change is visible right away. */
+  const invalidateAccessCache = (employeeId?: number) => {
+    if (employeeId == null) {
+      accessCache.clear();
+      return;
+    }
+    accessCache.clearPrefix(`${toNumber(employeeId)}:`);
   };
 
   const hasAppAccess = async (
@@ -443,6 +505,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
     requireAppAccessFromSession,
     requirePermission,
     hasPermission: hasPermissionInContext,
+    invalidateAccessCache,
     isSuperAdminEmail: (email: string | null | undefined) =>
       isSuperAdminEmail(email, suffixes),
   };
