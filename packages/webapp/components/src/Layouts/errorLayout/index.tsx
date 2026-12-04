@@ -20,6 +20,12 @@ const isNetworkFailure = (message: string) =>
     message,
   );
 
+/** Upstream 5xx (Hasura/Heroku) reaches us as an axios message with the URL. */
+const isUpstreamUnavailable = (message: string) =>
+  /HTTP 50[0-9]|Service Unavailable|Bad Gateway|Gateway Timeout|ENOTFOUND|ECONNREFUSED/i.test(
+    message,
+  );
+
 /**
  * Remix replaces a thrown `Error` with "An unknown error has occurred" before
  * it reaches the client, so a message that survived the wire is a real domain
@@ -31,6 +37,16 @@ const isSanitized = (message: string) =>
 
 const describeRouteError = (error: unknown): string => {
   if (isRouteErrorResponse(error)) {
+    // A `json({ message })` thrown from a loader reaches the boundary as data.
+    const data = error.data as { message?: unknown } | string | null;
+    const fromData =
+      typeof data === "string"
+        ? data
+        : data && typeof data === "object" && typeof data.message === "string"
+          ? data.message
+          : "";
+    if (fromData.trim() && !isSanitized(fromData)) return fromData;
+
     switch (error.status) {
       case 401:
         return "Tu sesión expiró. Vuelve a iniciar sesión para continuar.";
@@ -50,6 +66,9 @@ const describeRouteError = (error: unknown): string => {
     if (isSanitized(message)) return DEFAULT_MESSAGE;
     if (isTimeout(message)) {
       return "El sistema tardó demasiado en responder. Vuelve a intentarlo en un momento.";
+    }
+    if (isUpstreamUnavailable(message)) {
+      return "El sistema no está disponible en este momento. Vuelve a intentarlo en unos minutos.";
     }
     if (isNetworkFailure(message)) {
       return "No pudimos conectar con el sistema. Revisa tu conexión e inténtalo de nuevo.";
