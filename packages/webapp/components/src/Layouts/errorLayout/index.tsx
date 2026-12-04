@@ -9,12 +9,76 @@ import {
 import { useEffect, useState } from "react";
 import { sendClientError } from "../../observability/sendClientError.js";
 
+const DEFAULT_MESSAGE =
+  "No pudimos cargar esta pantalla. Recarga la página e inténtalo de nuevo.";
+
+const isTimeout = (message: string) =>
+  /TIMEOUT|timeout of \d+ms|no terminó a tiempo/i.test(message);
+
+const isNetworkFailure = (message: string) =>
+  /Failed to fetch|Network ?Error|ECONNRESET|ETIMEDOUT|ENOTFOUND|socket hang up/i.test(
+    message,
+  );
+
+/**
+ * Remix replaces a thrown `Error` with "An unknown error has occurred" before
+ * it reaches the client, so a message that survived the wire is a real domain
+ * rejection and safe to show. Everything else becomes one plain sentence.
+ */
+const isSanitized = (message: string) =>
+  !message.trim() ||
+  /unknown error has occurred|Unexpected Server Error/i.test(message);
+
+const describeRouteError = (error: unknown): string => {
+  if (isRouteErrorResponse(error)) {
+    switch (error.status) {
+      case 401:
+        return "Tu sesión expiró. Vuelve a iniciar sesión para continuar.";
+      case 403:
+        return "No tienes permiso para ver esta pantalla.";
+      case 404:
+        return "No encontramos lo que buscabas. Puede que ya se haya eliminado.";
+      default:
+        return error.status >= 500
+          ? "El sistema no respondió a tiempo. Vuelve a intentarlo en un momento."
+          : DEFAULT_MESSAGE;
+    }
+  }
+
+  if (error instanceof Error) {
+    const message = error.message?.trim() ?? "";
+    if (isSanitized(message)) return DEFAULT_MESSAGE;
+    if (isTimeout(message)) {
+      return "El sistema tardó demasiado en responder. Vuelve a intentarlo en un momento.";
+    }
+    if (isNetworkFailure(message)) {
+      return "No pudimos conectar con el sistema. Revisa tu conexión e inténtalo de nuevo.";
+    }
+    return message;
+  }
+
+  return DEFAULT_MESSAGE;
+};
+
+/** Technical text for support, only revealed on demand. */
+const describeErrorForSupport = (error: unknown): string => {
+  if (isRouteErrorResponse(error)) {
+    return `Error en request: ${error.status} ${error.statusText}`;
+  }
+  if (error instanceof Error) {
+    return [error.message, error.stack].filter(Boolean).join("\n\n");
+  }
+  return String(error);
+};
+
 export const ErrorLayout = ({
   from,
   isRootLevel = true,
   error: parentError,
   onError,
   reportErrors = true,
+  title = "¡Ups!",
+  message,
 }: {
   from?: string;
   isRootLevel?: boolean;
@@ -22,10 +86,14 @@ export const ErrorLayout = ({
   onError?: (error: Error, meta: { from?: string }) => void;
   /** Default true. POSTs to `/api/client-errors` unless `onError` is passed. */
   reportErrors?: boolean;
+  /** Heading. Defaults to "¡Ups!". */
+  title?: string;
+  /** Replaces the message derived from the error. */
+  message?: string;
 }) => {
   try {
     const error = useRouteError();
-    const [showDetails, setShowDetails] = useState(!!parentError);
+    const [showDetails, setShowDetails] = useState(false);
 
     useEffect(() => {
       const reportable = error instanceof Error ? error : parentError;
@@ -51,46 +119,31 @@ export const ErrorLayout = ({
       }
     }, [error, parentError, from, onError, reportErrors]);
 
+    const visibleMessage = message ?? describeRouteError(error);
+    const supportDetails = describeErrorForSupport(error);
+
     const baseError = (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <img src="/logo.png" alt="Zauru Logo" className="mb-8 h-20" />
-        <h1 className="text-5xl font-extrabold text-red-500 mb-6">¡Ups!</h1>
+        <h1 className="text-3xl font-extrabold text-red-500 mb-6">{title}</h1>
         <div className="w-full max-w-2xl flex flex-col items-center">
-          <p className="text-2xl text-gray-300 mb-8 text-center">
-            {isRouteErrorResponse(error)
-              ? `Error en request: ${error.status}: ${error.statusText} - PATH: ${error.data.path} - MESSAGE: ${error.data.message}`
-              : error instanceof Error
-              ? `Error: ${error.message} - NAME: ${
-                  error.name
-                } - STACK: ${error.stack?.slice(0, 100)} - CAUSE: ${
-                  error.cause
-                }`
-              : `Ha ocurrido un error inesperado: ${error}`}
+          <p className="text-xl text-gray-300 mb-8 text-center" role="alert">
+            {visibleMessage}
           </p>
           {from && (
-            <p className="text-lg text-gray-400 mb-4 text-center">
-              {isRootLevel
-                ? "(*) Error lanzado desde: "
-                : "Error lanzado desde: "}
-              {from}
-            </p>
+            <p className="text-sm text-gray-500 mb-4 text-center">{from}</p>
           )}
-          {parentError && (
-            <div className="mb-4 text-center">
-              <button
-                onClick={() => setShowDetails(!showDetails)}
-                className="text-blue-400 hover:text-blue-300 transition duration-300 cursor-pointer"
-              >
-                {showDetails ? "Ocultar detalles" : "Ver más detalles"}
-              </button>
-              {showDetails && (
-                <p className="mt-2 text-gray-400 text-sm">
-                  {parentError instanceof Error
-                    ? parentError.message
-                    : String(parentError)}
-                </p>
-              )}
-            </div>
+          <button
+            onClick={() => setShowDetails(!showDetails)}
+            className="mb-4 text-blue-400 hover:text-blue-300 transition duration-300 cursor-pointer"
+            aria-expanded={showDetails}
+          >
+            {showDetails ? "Ocultar detalles" : "Ver detalles"}
+          </button>
+          {showDetails && (
+            <pre className="mb-4 max-h-64 w-full overflow-auto rounded bg-gray-800 p-4 text-left text-xs text-gray-400 whitespace-pre-wrap">
+              {supportDetails}
+            </pre>
           )}
         </div>
         <Link
