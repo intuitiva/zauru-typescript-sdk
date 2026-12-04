@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.23.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.23.0...@zauru-sdk/components@6.23.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* leer el mensaje del boundary cuando Remix entrega un Response ([f9fe951](https://github.com/intuitiva/zauru-typescript-sdk/commit/f9fe9519a16f04b21ee9724ecbf40a40d04240d7))
+
+
+
+
+
 # [6.23.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.22.21...@zauru-sdk/components@6.23.0) (2026-12-04)
 
 
