@@ -4,10 +4,11 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, } from "lucide-reac
 import { DayPicker, getDefaultClassNames, } from "react-day-picker";
 import { cn } from "../lib/utils.js";
 import { Button, buttonVariants } from "./button.js";
-function Calendar({ className, classNames, showOutsideDays = true, captionLayout = "label", buttonVariant = "ghost", formatters, components, ...props }) {
+function Calendar({ className, classNames, showOutsideDays = true, captionLayout = "dropdown", buttonVariant = "ghost", formatters, components, startMonth, endMonth, ...props }) {
     const defaultClassNames = getDefaultClassNames();
-    return (_jsx(DayPicker, { showOutsideDays: showOutsideDays, className: cn("bg-background group/calendar p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent", String.raw `rtl:**:[.rdp-button\_next>svg]:rotate-180`, String.raw `rtl:**:[.rdp-button\_previous>svg]:rotate-180`, className), captionLayout: captionLayout, formatters: {
-            formatMonthDropdown: (date) => date.toLocaleString("default", { month: "short" }),
+    const now = new Date();
+    return (_jsx(DayPicker, { showOutsideDays: showOutsideDays, className: cn("bg-background group/calendar p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent", String.raw `rtl:**:[.rdp-button\_next>svg]:rotate-180`, String.raw `rtl:**:[.rdp-button\_previous>svg]:rotate-180`, className), captionLayout: captionLayout, startMonth: startMonth ?? new Date(now.getFullYear() - 50, 0), endMonth: endMonth ?? new Date(now.getFullYear() + 10, 11), formatters: {
+            formatMonthDropdown: (date) => date.toLocaleString("es", { month: "short" }),
             ...formatters,
         }, classNames: {
             root: cn("w-fit", defaultClassNames.root),

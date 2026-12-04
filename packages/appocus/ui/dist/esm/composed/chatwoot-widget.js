@@ -29,7 +29,9 @@ function identifyUser(user, identifierHash, locale) {
         payload.name = user.name;
     if (user.companyName)
         payload.company_name = user.companyName;
-    if (user.avatarUrl)
+    if (user.description)
+        payload.description = user.description;
+    if (user.avatarUrl?.startsWith("http"))
         payload.avatar_url = user.avatarUrl;
     if (identifierHash)
         payload.identifier_hash = identifierHash;
@@ -38,16 +40,11 @@ function identifyUser(user, identifierHash, locale) {
     if (Object.keys(custom).length > 0) {
         $chatwoot.setCustomAttributes(custom);
     }
+    const conversation = compactAttributes(user.conversationAttributes);
+    if (Object.keys(conversation).length > 0) {
+        $chatwoot.setConversationCustomAttributes?.(conversation);
+    }
     $chatwoot.setLocale?.(locale);
-}
-function removeWidgetDom(baseUrl) {
-    const doc = getChatwootWindow()?.document;
-    if (!doc)
-        return;
-    doc.getElementById(SCRIPT_ID)?.remove();
-    doc
-        .querySelectorAll(`script[src*="${baseUrl}/packs/js/sdk.js"], iframe#chatwoot_live_chat_widget, .woot-widget-holder, .woot-widget-bubble`)
-        .forEach((el) => el.remove());
 }
 export function resetChatwoot() {
     const w = getChatwootWindow();
@@ -66,10 +63,12 @@ export function ChatwootWidget({ websiteToken, baseUrl = DEFAULT_BASE_URL, ident
     const name = user.name;
     const companyName = user.companyName;
     const avatarUrl = user.avatarUrl;
+    const description = user.description;
     const customAttributesKey = JSON.stringify(compactAttributes(user.customAttributes));
+    const conversationAttributesKey = JSON.stringify(compactAttributes(user.conversationAttributes));
     useEffect(() => {
         const w = getChatwootWindow();
-        if (!w || !websiteToken || !identifier)
+        if (!w || !websiteToken || !identifier || !identifierHash)
             return;
         w.chatwootSettings = {
             hideMessageBubble: false,
@@ -86,13 +85,18 @@ export function ChatwootWidget({ websiteToken, baseUrl = DEFAULT_BASE_URL, ident
                 name,
                 companyName,
                 avatarUrl,
+                description,
                 customAttributes: JSON.parse(customAttributesKey),
+                conversationAttributes: JSON.parse(conversationAttributesKey),
             }, identifierHash, locale);
         };
         w.addEventListener("chatwoot:ready", onReady);
         const existing = w.document.getElementById(SCRIPT_ID);
         if (w.$chatwoot) {
             onReady();
+        }
+        else if (w.chatwootSDK) {
+            w.chatwootSDK.run({ websiteToken, baseUrl });
         }
         else if (!existing) {
             const script = w.document.createElement("script");
@@ -117,22 +121,13 @@ export function ChatwootWidget({ websiteToken, baseUrl = DEFAULT_BASE_URL, ident
         name,
         companyName,
         avatarUrl,
+        description,
         customAttributesKey,
+        conversationAttributesKey,
         locale,
         position,
         darkMode,
     ]);
-    useEffect(() => {
-        return () => {
-            resetChatwoot();
-            removeWidgetDom(baseUrl);
-            const w = getChatwootWindow();
-            if (w) {
-                delete w.chatwootSDK;
-                delete w.$chatwoot;
-            }
-        };
-    }, [baseUrl]);
     return null;
 }
 export const Chatwoot = ChatwootWidget;
