@@ -3,7 +3,13 @@ import { handlePossibleAxiosErrors } from "@zauru-sdk/common";
 import { createWebAppTableRegister, getHeaders, getVariablesByName, getWebAppRow, getWebAppTableRegisters, updateWebAppTableRegister, } from "@zauru-sdk/services";
 import { hasPermission as hasPermissionInContext, isActiveWebappRow, isSuperAdminEmail, } from "./access.js";
 import { DEFAULT_SUPER_ADMIN_EMAIL_SUFFIXES, isValidPermissionKey, normalizePermissionKeys, } from "./catalog.js";
+import { createAccessCache } from "./accessCache.js";
 const deletedAt = () => new Date().toISOString();
+/**
+ * Access rarely changes between two page loads. A minute keeps permission edits
+ * a step away from taking effect while removing the per-catalog RBAC queries.
+ */
+const DEFAULT_ACCESS_CACHE_TTL_MS = 60_000;
 const toNumber = (value) => {
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : 0;
@@ -74,12 +80,14 @@ export function createWebappRbac(config) {
             throw new Error("El nombre del rol es requerido.");
         }
         const { rolesTableId } = await getTableIds(headers, session);
-        return createWebAppTableRegister(headers, rolesTableId, {
+        const created = await createWebAppTableRegister(headers, rolesTableId, {
             name,
             description: body.description?.trim() ?? "",
             permission_keys: sanitizeKeys(body.permission_keys),
             fechaEliminacion: "",
         });
+        invalidateAccessCache();
+        return created;
     });
     const updateRole = (headers, session, roleId, body) => handlePossibleAxiosErrors(async () => {
         const { rolesTableId } = await getTableIds(headers, session);
@@ -97,7 +105,9 @@ export function createWebappRbac(config) {
                 : sanitizeKeys(current.data.permission_keys),
             fechaEliminacion: current.data.fechaEliminacion ?? "",
         };
-        return updateWebAppTableRegister(headers, rolesTableId, roleId, next);
+        const updated = await updateWebAppTableRegister(headers, rolesTableId, roleId, next);
+        invalidateAccessCache();
+        return updated;
     });
     const deleteRole = (headers, session, roleId) => handlePossibleAxiosErrors(async () => {
         const assignments = await listEmployeeRoles(headers, session);
@@ -113,11 +123,13 @@ export function createWebappRbac(config) {
         if (current.error || !current.data) {
             throw new Error("El rol no existe.");
         }
-        return updateWebAppTableRegister(headers, rolesTableId, roleId, {
+        const deleted = await updateWebAppTableRegister(headers, rolesTableId, roleId, {
             ...current.data,
             permission_keys: sanitizeKeys(current.data.permission_keys),
             fechaEliminacion: deletedAt(),
         });
+        invalidateAccessCache();
+        return deleted;
     });
     const syncRolePermissionKeys = (headers, session, roleId, keys) => updateRole(headers, session, roleId, { permission_keys: keys });
     const assignEmployeeRole = (headers, session, body) => handlePossibleAxiosErrors(async () => {
@@ -143,10 +155,12 @@ export function createWebappRbac(config) {
                     updated_at: "",
                 };
             }
-            return updateWebAppTableRegister(headers, employeeRolesTableId, current.id, {
+            const removed = await updateWebAppTableRegister(headers, employeeRolesTableId, current.id, {
                 ...current.data,
                 fechaEliminacion: deletedAt(),
             });
+            invalidateAccessCache(employeeId);
+            return removed;
         }
         const payload = {
             ...current?.data,
@@ -156,11 +170,15 @@ export function createWebappRbac(config) {
             fechaEliminacion: "",
         };
         if (current) {
-            return updateWebAppTableRegister(headers, employeeRolesTableId, current.id, payload);
+            const updated = await updateWebAppTableRegister(headers, employeeRolesTableId, current.id, payload);
+            invalidateAccessCache(employeeId);
+            return updated;
         }
-        return createWebAppTableRegister(headers, employeeRolesTableId, payload);
+        const created = await createWebAppTableRegister(headers, employeeRolesTableId, payload);
+        invalidateAccessCache(employeeId);
+        return created;
     });
-    const resolveAccess = async (headers, session) => {
+    const resolveAccessUncached = async (headers, session) => {
         const email = String(session.get("email") ?? "");
         const employeeId = toNumber(session.get("employee_id"));
         const superAdmin = isSuperAdminEmail(email, suffixes);
@@ -206,6 +224,35 @@ export function createWebappRbac(config) {
             permissionKeys: sanitizeKeys(role.data.permission_keys),
         };
     };
+    const accessCache = createAccessCache({
+        ttlMs: config.accessCacheTtlMs ?? DEFAULT_ACCESS_CACHE_TTL_MS,
+    });
+    /**
+     * Access is identical for every loader of the same employee, so a page with
+     * ten catalogs resolves it once. Keyed by employee + email: two users never
+     * share an entry, and a session without employee_id is not cached.
+     */
+    const accessCacheKey = (session) => {
+        const employeeId = toNumber(session.get("employee_id"));
+        if (!employeeId)
+            return null;
+        const email = String(session.get("email") ?? "").toLowerCase();
+        return `${employeeId}:${email}`;
+    };
+    const resolveAccess = async (headers, session) => {
+        const superAdmin = isSuperAdminEmail(String(session.get("email") ?? ""), suffixes);
+        if (superAdmin)
+            return resolveAccessUncached(headers, session);
+        return accessCache.read(accessCacheKey(session), () => resolveAccessUncached(headers, session));
+    };
+    /** Drops cached access so a permission change is visible right away. */
+    const invalidateAccessCache = (employeeId) => {
+        if (employeeId == null) {
+            accessCache.clear();
+            return;
+        }
+        accessCache.clearPrefix(`${toNumber(employeeId)}:`);
+    };
     const hasAppAccess = async (headers, session) => {
         if (isSuperAdminEmail(session.get("email"), suffixes)) {
             return true;
@@ -250,6 +297,7 @@ export function createWebappRbac(config) {
         requireAppAccessFromSession,
         requirePermission,
         hasPermission: hasPermissionInContext,
+        invalidateAccessCache,
         isSuperAdminEmail: (email) => isSuperAdminEmail(email, suffixes),
     };
 }
