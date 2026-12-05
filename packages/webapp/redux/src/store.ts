@@ -52,9 +52,10 @@ let keepWhenQuotaExceeded: PersistSliceName[] | undefined;
 
 export type ReduxPersistConfig = {
   /**
-   * Slice names to keep when `localStorage` is full, in priority order.
-   * Everything else is reset to its initial value. Call from the app so each
-   * webapp chooses what must survive a reload (session, drafts, queues, …).
+   * Slice names written to `localStorage`. Catalogs and other cache stay in
+   * memory only. Call from the app so each webapp chooses what must survive a
+   * reload (session, drafts, queues). If omitted, cache slices are dropped and
+   * the rest is persisted.
    */
   keepWhenQuotaExceeded: PersistSliceName[];
 };
@@ -87,18 +88,14 @@ function persistReduxStateToLocalStorage(state: RootState): void {
   if (typeof document === "undefined") {
     return;
   }
+  const payload = JSON.stringify(slimStateForQuota(state));
   try {
-    localStorage.setItem(LOCAL_STORAGE_REDUX_NAME, JSON.stringify(state));
+    localStorage.setItem(LOCAL_STORAGE_REDUX_NAME, payload);
   } catch (error) {
     if (isQuotaExceededError(error)) {
       try {
-        const slim = JSON.stringify(slimStateForQuota(state));
-        try {
-          localStorage.setItem(LOCAL_STORAGE_REDUX_NAME, slim);
-        } catch {
-          localStorage.removeItem(LOCAL_STORAGE_REDUX_NAME);
-          localStorage.setItem(LOCAL_STORAGE_REDUX_NAME, slim);
-        }
+        localStorage.removeItem(LOCAL_STORAGE_REDUX_NAME);
+        localStorage.setItem(LOCAL_STORAGE_REDUX_NAME, payload);
         console.warn(
           "[@zauru-sdk/redux] localStorage quota exceeded; persisted a reduced snapshot.",
           { key: LOCAL_STORAGE_REDUX_NAME },
