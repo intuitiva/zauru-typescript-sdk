@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.4.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@appocus/ui@0.4.0...@appocus/ui@0.4.1) (2026-12-05)
+
+**Note:** Version bump only for package @appocus/ui
+
+
+
+
+
 # [0.4.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@appocus/ui@0.3.0...@appocus/ui@0.4.0) (2026-11-10)
 
 

@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.39.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.38.1...@zauru-sdk/services@6.39.0) (2026-12-05)
+
+
+### Features
+
+* **services:** add createAgency for auto-provisioning virtual agencies ([ac8d39a](https://github.com/intuitiva/zauru-typescript-sdk/commit/ac8d39aac1f85bdf0d89c72aa6955b82c5cbe727))
+
+
+
+
+
 ## [6.38.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.38.0...@zauru-sdk/services@6.38.1) (2026-12-04)
 
 **Note:** Version bump only for package @zauru-sdk/services

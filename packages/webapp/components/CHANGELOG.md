@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.23.2](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.23.1...@zauru-sdk/components@6.23.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **components:** fijar los tipos de React 18 en el build ([3ee65f0](https://github.com/intuitiva/zauru-typescript-sdk/commit/3ee65f0cfa76d8648c99033a774e8847b2c7711c))
+
+
+
+
+
 ## [6.23.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.23.0...@zauru-sdk/components@6.23.1) (2026-12-04)
 
 
