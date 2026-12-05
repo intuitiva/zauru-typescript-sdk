@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.40.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.39.0...@zauru-sdk/utils@6.40.0) (2026-12-05)
+
+
+### Features
+
+* mover el gate de permisos con timeout al SDK ([e6ea64b](https://github.com/intuitiva/zauru-typescript-sdk/commit/e6ea64b63187d819d7f63e6bec6fb47139b7717c))
+
+
+
+
+
 # [6.39.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.38.1...@zauru-sdk/utils@6.39.0) (2026-12-05)
 
 

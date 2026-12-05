@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.10.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/redux@6.9.0...@zauru-sdk/redux@6.10.0) (2026-12-05)
+
+
+### Features
+
+* hacer configurable qué slices de Redux sobreviven al cupo de localStorage ([3802487](https://github.com/intuitiva/zauru-typescript-sdk/commit/380248779e6276f06e0c64cb608cbb3af82329ea))
+
+
+
+
+
 # [6.9.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/redux@6.8.25...@zauru-sdk/redux@6.9.0) (2026-12-05)
 
 
