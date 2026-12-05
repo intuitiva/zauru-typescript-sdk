@@ -15,6 +15,17 @@ import { Tuple } from "@reduxjs/toolkit";
  * apps on the same origin share the same quota.
  */
 export declare const LOCAL_STORAGE_REDUX_NAME = "___redux__state__v8.0";
+type PersistSliceName = string;
+export type ReduxPersistConfig = {
+    /**
+     * Slice names to keep when `localStorage` is full, in priority order.
+     * Everything else is reset to its initial value. Call from the app so each
+     * webapp chooses what must survive a reload (session, drafts, queues, …).
+     */
+    keepWhenQuotaExceeded: PersistSliceName[];
+};
+/** Per-app persist policy. Call once on startup, before the first dispatch. */
+export declare function configureReduxPersist(config: ReduxPersistConfig): void;
 type Whitelist = {
     [K in keyof RootState]?: string[];
 };

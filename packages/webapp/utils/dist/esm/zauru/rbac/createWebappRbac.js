@@ -4,6 +4,7 @@ import { createWebAppTableRegister, getHeaders, getVariablesByName, getWebAppRow
 import { hasPermission as hasPermissionInContext, isActiveWebappRow, isSuperAdminEmail, } from "./access.js";
 import { DEFAULT_SUPER_ADMIN_EMAIL_SUFFIXES, isValidPermissionKey, normalizePermissionKeys, } from "./catalog.js";
 import { createAccessCache } from "./accessCache.js";
+import { requirePermissionOrFail as gateOrFail, requirePermissionOrMessage as gateOrMessage, } from "./permissionGate.js";
 const deletedAt = () => new Date().toISOString();
 /**
  * Access rarely changes between two page loads. A minute keeps permission edits
@@ -302,6 +303,11 @@ export function createWebappRbac(config) {
         }
         return context;
     };
+    const rbacApi = {
+        requirePermission,
+    };
+    const requirePermissionOrFail = (request, headers, session, permission) => gateOrFail(rbacApi, request, headers, session, permission);
+    const requirePermissionOrMessage = (request, headers, session, permission) => gateOrMessage(rbacApi, request, headers, session, permission);
     return {
         config,
         getTableIds,
@@ -319,6 +325,8 @@ export function createWebappRbac(config) {
         requireAppAccess,
         requireAppAccessFromSession,
         requirePermission,
+        requirePermissionOrFail,
+        requirePermissionOrMessage,
         hasPermission: hasPermissionInContext,
         invalidateAccessCache,
         isSuperAdminEmail: (email) => isSuperAdminEmail(email, suffixes),

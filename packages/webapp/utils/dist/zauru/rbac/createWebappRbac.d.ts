@@ -33,6 +33,8 @@ export declare function createWebappRbac(config: WebappRbacConfig): {
     requireAppAccess: (headers: any, session: Session) => Promise<WebappAccessContext>;
     requireAppAccessFromSession: (session: Session) => Promise<WebappAccessContext>;
     requirePermission: (headers: any, session: Session, key: string) => Promise<WebappAccessContext>;
+    requirePermissionOrFail: (request: Request, headers: unknown, session: Session, permission: string) => Promise<WebappAccessContext>;
+    requirePermissionOrMessage: (request: Request, headers: unknown, session: Session, permission: string) => Promise<import("./permissionGate.js").PermissionGateResult>;
     hasPermission: typeof hasPermissionInContext;
     invalidateAccessCache: (_employeeId?: number) => void;
     isSuperAdminEmail: (email: string | null | undefined) => boolean;
