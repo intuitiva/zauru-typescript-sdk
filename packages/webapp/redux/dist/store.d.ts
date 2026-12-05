@@ -18,9 +18,10 @@ export declare const LOCAL_STORAGE_REDUX_NAME = "___redux__state__v8.0";
 type PersistSliceName = string;
 export type ReduxPersistConfig = {
     /**
-     * Slice names to keep when `localStorage` is full, in priority order.
-     * Everything else is reset to its initial value. Call from the app so each
-     * webapp chooses what must survive a reload (session, drafts, queues, …).
+     * Slice names written to `localStorage`. Catalogs and other cache stay in
+     * memory only. Call from the app so each webapp chooses what must survive a
+     * reload (session, drafts, queues). If omitted, cache slices are dropped and
+     * the rest is persisted.
      */
     keepWhenQuotaExceeded: PersistSliceName[];
 };

@@ -71,20 +71,15 @@ function persistReduxStateToLocalStorage(state) {
     if (typeof document === "undefined") {
         return;
     }
+    const payload = JSON.stringify(slimStateForQuota(state));
     try {
-        localStorage.setItem(exports.LOCAL_STORAGE_REDUX_NAME, JSON.stringify(state));
+        localStorage.setItem(exports.LOCAL_STORAGE_REDUX_NAME, payload);
     }
     catch (error) {
         if (isQuotaExceededError(error)) {
             try {
-                const slim = JSON.stringify(slimStateForQuota(state));
-                try {
-                    localStorage.setItem(exports.LOCAL_STORAGE_REDUX_NAME, slim);
-                }
-                catch {
-                    localStorage.removeItem(exports.LOCAL_STORAGE_REDUX_NAME);
-                    localStorage.setItem(exports.LOCAL_STORAGE_REDUX_NAME, slim);
-                }
+                localStorage.removeItem(exports.LOCAL_STORAGE_REDUX_NAME);
+                localStorage.setItem(exports.LOCAL_STORAGE_REDUX_NAME, payload);
                 console.warn("[@zauru-sdk/redux] localStorage quota exceeded; persisted a reduced snapshot.", { key: exports.LOCAL_STORAGE_REDUX_NAME });
                 return;
             }

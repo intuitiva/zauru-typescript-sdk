@@ -49,12 +49,9 @@ export function ZauruLoginPage({ cleanLocalStorageArgs, color, }) {
             }
         }, [fetcher.data]);
         useEffect(() => {
-            // A reauthentication refreshes the same user's expired server session.
-            // Keep every local draft/queue intact; normal logins still clean storage
-            // and honor the app-specific whitelist.
-            if (!hasZauruOauthReauthCookie(document.cookie)) {
-                cleanLocalStorage(cleanLocalStorageArgs);
-            }
+            // Always apply the whitelist. Reauth must keep drafts/queues (those keys
+            // belong in `cleanLocalStorageArgs`) without leaving catalog cache on disk.
+            cleanLocalStorage(cleanLocalStorageArgs);
             fetcher.submit({ action: "login" }, { method: "post" });
         }, []);
         if (!isClient) {
