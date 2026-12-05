@@ -1489,8 +1489,8 @@ export type WebappRbacConfig = {
   allPermissionKeys: readonly string[];
   superAdminEmailSuffixes?: readonly string[];
   /**
-   * How long a resolved access context is reused per employee. Defaults to 60s.
-   * Set to `0` to query on every call.
+   * How long the app-wide RBAC snapshot (roles + assignments) is reused.
+   * One Redis key per webapp. Defaults to 60s. Set to `0` to skip Redis.
    */
   accessCacheTtlMs?: number;
 };

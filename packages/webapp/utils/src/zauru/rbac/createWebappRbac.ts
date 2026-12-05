@@ -6,7 +6,11 @@ import {
   getVariablesByName,
   getWebAppRow,
   getWebAppTableRegisters,
+  rbacSnapshotRedisKey,
+  readRbacSnapshot,
   updateWebAppTableRegister,
+  writeRbacSnapshot,
+  deleteRbacSnapshot,
 } from "@zauru-sdk/services";
 import type {
   AxiosUtilsResponse,
@@ -34,8 +38,14 @@ const deletedAt = () => new Date().toISOString();
 /**
  * Access rarely changes between two page loads. A minute keeps permission edits
  * a step away from taking effect while removing the per-catalog RBAC queries.
+ * Redis stores one snapshot per webapp; this TTL is how long that key lives.
  */
 const DEFAULT_ACCESS_CACHE_TTL_MS = 60_000;
+
+type RbacSnapshot = {
+  roles: WebAppRowGraphQL<WebappRole>[];
+  employeeRoles: WebAppRowGraphQL<WebappEmployeeRole>[];
+};
 
 const toNumber = (value: unknown): number => {
   const parsed = Number(value);
@@ -88,6 +98,26 @@ export function createWebappRbac(config: WebappRbacConfig) {
       rolesTableId: vars[config.rolesTableVar],
       employeeRolesTableId: vars[config.employeeRolesTableVar],
     };
+  };
+
+  const snapshotTtlMs =
+    config.accessCacheTtlMs ?? DEFAULT_ACCESS_CACHE_TTL_MS;
+  const snapshotCache = createAccessCache<RbacSnapshot>({
+    ttlMs: snapshotTtlMs,
+  });
+
+  const redisKeyFor = (ids: TableIds) =>
+    rbacSnapshotRedisKey(ids.rolesTableId, ids.employeeRolesTableId);
+
+  let lastSnapshotIds: TableIds | undefined;
+
+  const forgetSnapshot = (ids?: TableIds) => {
+    if (ids) lastSnapshotIds = ids;
+    snapshotCache.clear();
+    const target = ids ?? lastSnapshotIds;
+    if (target) {
+      void deleteRbacSnapshot(redisKeyFor(target));
+    }
   };
 
   const sanitizeKeys = (keys: unknown): string[] =>
@@ -179,10 +209,10 @@ export function createWebappRbac(config: WebappRbacConfig) {
       if (!name) {
         throw new Error("El nombre del rol es requerido.");
       }
-      const { rolesTableId } = await getTableIds(headers, session);
+      const ids = await getTableIds(headers, session);
       const created = await createWebAppTableRegister<WebappRole>(
         headers,
-        rolesTableId,
+        ids.rolesTableId,
         {
           name,
           description: body.description?.trim() ?? "",
@@ -190,7 +220,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
           fechaEliminacion: "",
         },
       );
-      invalidateAccessCache();
+      forgetSnapshot(ids);
       return created;
     });
 
@@ -201,7 +231,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
     body: UpdateRoleInput,
   ): Promise<AxiosUtilsResponse<WebAppTableUpdateResponse>> =>
     handlePossibleAxiosErrors(async () => {
-      const { rolesTableId } = await getTableIds(headers, session);
+      const ids = await getTableIds(headers, session);
       const current = await getWebAppRow<WebappRole>(session, roleId);
       if (current.error || !current.data || current.data.fechaEliminacion) {
         throw new Error("El rol no existe o fue eliminado.");
@@ -220,11 +250,11 @@ export function createWebappRbac(config: WebappRbacConfig) {
       };
       const updated = await updateWebAppTableRegister<WebappRole>(
         headers,
-        rolesTableId,
+        ids.rolesTableId,
         roleId,
         next,
       );
-      invalidateAccessCache();
+      forgetSnapshot(ids);
       return updated;
     });
 
@@ -248,14 +278,14 @@ export function createWebappRbac(config: WebappRbacConfig) {
           "No se puede eliminar el rol: hay empleados asignados. Reasígnalos primero.",
         );
       }
-      const { rolesTableId } = await getTableIds(headers, session);
+      const ids = await getTableIds(headers, session);
       const current = await getWebAppRow<WebappRole>(session, roleId);
       if (current.error || !current.data) {
         throw new Error("El rol no existe.");
       }
       const deleted = await updateWebAppTableRegister<WebappRole>(
         headers,
-        rolesTableId,
+        ids.rolesTableId,
         roleId,
         {
           ...current.data,
@@ -263,7 +293,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
           fechaEliminacion: deletedAt(),
         },
       );
-      invalidateAccessCache();
+      forgetSnapshot(ids);
       return deleted;
     });
 
@@ -292,7 +322,8 @@ export function createWebappRbac(config: WebappRbacConfig) {
         );
       }
       const current = existing.data?.[0];
-      const { employeeRolesTableId } = await getTableIds(headers, session);
+      const ids = await getTableIds(headers, session);
+      const { employeeRolesTableId } = ids;
 
       if (body.role_id == null) {
         if (!current) {
@@ -315,7 +346,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
             fechaEliminacion: deletedAt(),
           },
         );
-        invalidateAccessCache(employeeId);
+        forgetSnapshot(ids);
         return removed;
       }
 
@@ -334,7 +365,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
           current.id,
           payload,
         );
-        invalidateAccessCache(employeeId);
+        forgetSnapshot(ids);
         return updated;
       }
 
@@ -343,7 +374,7 @@ export function createWebappRbac(config: WebappRbacConfig) {
         employeeRolesTableId,
         payload,
       );
-      invalidateAccessCache(employeeId);
+      forgetSnapshot(ids);
       return created;
     });
 
@@ -372,23 +403,18 @@ export function createWebappRbac(config: WebappRbacConfig) {
       return null;
     }
 
-    const assignments = await listEmployeeRoles(headers, session, employeeId);
-    if (assignments.error) {
-      throw new Error(
-        assignments.userMsg ?? "No se pudieron consultar las asignaciones.",
-      );
-    }
-    const assignment = assignments.data?.[0];
+    const snapshot = await loadSnapshot(headers, session);
+    const assignment = snapshot.employeeRoles.find(
+      (row) => Number(row.data.employee_id) === employeeId,
+    );
     if (!assignment) {
       return null;
     }
 
     const roleId = Number(assignment.data.role_id);
-    const role = await getRoleById(session, roleId);
-    if (role.error) {
-      throw new Error(role.userMsg ?? "No se pudo consultar el rol.");
-    }
-    if (!role.data) {
+    const roleRow = snapshot.roles.find((row) => Number(row.id) === roleId);
+    const roleData = roleRow?.data;
+    if (!roleData) {
       return null;
     }
 
@@ -397,50 +423,73 @@ export function createWebappRbac(config: WebappRbacConfig) {
       email,
       superAdmin: false,
       roleId,
-      roleName: role.data.name,
+      roleName: roleData.name,
       assignmentId: assignment.id,
       assignment: assignment.data,
-      permissionKeys: sanitizeKeys(role.data.permission_keys),
+      permissionKeys: sanitizeKeys(roleData.permission_keys),
     };
   };
 
-  const accessCache = createAccessCache<WebappAccessContext | null>({
-    ttlMs: config.accessCacheTtlMs ?? DEFAULT_ACCESS_CACHE_TTL_MS,
-  });
-
-  /**
-   * Access is identical for every loader of the same employee, so a page with
-   * ten catalogs resolves it once. Keyed by employee + email: two users never
-   * share an entry, and a session without employee_id is not cached.
-   */
-  const accessCacheKey = (session: Session): string | null => {
-    const employeeId = toNumber(session.get("employee_id"));
-    if (!employeeId) return null;
-    const email = String(session.get("email") ?? "").toLowerCase();
-    return `${employeeId}:${email}`;
-  };
-
-  const resolveAccess = async (
+  const loadSnapshot = async (
     headers: any,
     session: Session,
-  ): Promise<WebappAccessContext | null> => {
-    const superAdmin = isSuperAdminEmail(
-      String(session.get("email") ?? ""),
-      suffixes,
-    );
-    if (superAdmin) return resolveAccessUncached(headers, session);
-    return accessCache.read(accessCacheKey(session), () =>
-      resolveAccessUncached(headers, session),
-    );
+  ): Promise<RbacSnapshot> => {
+    const ids = await getTableIds(headers, session);
+    lastSnapshotIds = ids;
+    const cacheKey = `${ids.rolesTableId}:${ids.employeeRolesTableId}`;
+    return snapshotCache.read(cacheKey, async () => {
+      const redisKey = redisKeyFor(ids);
+      if (snapshotTtlMs > 0) {
+        const cached = await readRbacSnapshot<RbacSnapshot>(redisKey);
+        if (
+          cached &&
+          Array.isArray(cached.roles) &&
+          Array.isArray(cached.employeeRoles)
+        ) {
+          return cached;
+        }
+      }
+
+      const [rolesResponse, assignmentsResponse] = await Promise.all([
+        listRoles(headers, session),
+        listEmployeeRoles(headers, session),
+      ]);
+      if (rolesResponse.error) {
+        throw new Error(
+          rolesResponse.userMsg ?? "No se pudieron consultar los roles.",
+        );
+      }
+      if (assignmentsResponse.error) {
+        throw new Error(
+          assignmentsResponse.userMsg ??
+            "No se pudieron consultar las asignaciones de rol.",
+        );
+      }
+
+      const snapshot: RbacSnapshot = {
+        roles: rolesResponse.data ?? [],
+        employeeRoles: assignmentsResponse.data ?? [],
+      };
+      if (snapshotTtlMs > 0) {
+        await writeRbacSnapshot(
+          redisKey,
+          snapshot,
+          Math.max(1, Math.ceil(snapshotTtlMs / 1000)),
+        );
+      }
+      return snapshot;
+    });
   };
 
-  /** Drops cached access so a permission change is visible right away. */
-  const invalidateAccessCache = (employeeId?: number) => {
-    if (employeeId == null) {
-      accessCache.clear();
-      return;
-    }
-    accessCache.clearPrefix(`${toNumber(employeeId)}:`);
+  const resolveAccess = (
+    headers: any,
+    session: Session,
+  ): Promise<WebappAccessContext | null> =>
+    resolveAccessUncached(headers, session);
+
+  /** Drops the app snapshot so a permission change is visible right away. */
+  const invalidateAccessCache = (_employeeId?: number) => {
+    forgetSnapshot();
   };
 
   const hasAppAccess = async (
