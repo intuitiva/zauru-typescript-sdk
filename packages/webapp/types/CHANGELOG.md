@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.51.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.50.0...@zauru-sdk/types@6.51.0) (2026-12-05)
+
+
+### Features
+
+* cachear el RBAC de cada webapp en una sola clave de Redis ([6c7a4b1](https://github.com/intuitiva/zauru-typescript-sdk/commit/6c7a4b1d032ec42884b0f270369b8f7070ea4e2c))
+
+
+
+
+
 # [6.50.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.49.0...@zauru-sdk/types@6.50.0) (2026-12-04)
 
 

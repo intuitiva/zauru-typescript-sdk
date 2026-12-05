@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.9.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/redux@6.8.25...@zauru-sdk/redux@6.9.0) (2026-12-05)
+
+
+### Features
+
+* guardar solo la cola offline si se llena el localStorage ([701e9a3](https://github.com/intuitiva/zauru-typescript-sdk/commit/701e9a3c1b64fa20918d72f9f20b6ab52f4f7e59))
+
+
+
+
+
 ## [6.8.25](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/redux@6.8.24...@zauru-sdk/redux@6.8.25) (2026-12-04)
 
 **Note:** Version bump only for package @zauru-sdk/redux

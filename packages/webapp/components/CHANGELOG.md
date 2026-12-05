@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.24.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.23.2...@zauru-sdk/components@6.24.0) (2026-12-05)
+
+
+### Features
+
+* mostrar el error de una ruta anidada como diálogo ([a76b762](https://github.com/intuitiva/zauru-typescript-sdk/commit/a76b7626ec2dc702a83915da2cb8db76b519a429))
+
+
+
+
+
 ## [6.23.2](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.23.1...@zauru-sdk/components@6.23.2) (2026-12-05)
 
 
