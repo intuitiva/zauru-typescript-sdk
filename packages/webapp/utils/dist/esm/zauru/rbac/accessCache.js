@@ -1,19 +1,11 @@
 /**
- * Short-lived, per-process cache for RBAC lookups.
+ * Short-lived, per-process cache for the app-wide RBAC snapshot.
  *
- * Every loader of a webapp calls `resolveAccess` (assignments + role) and the
- * catalogs fire in parallel, so a single page load used to issue 10-20 Hasura
- * queries for the same employee. Under load those queries stack up, Hasura
- * queues them, and one of them crosses the 25s action budget, taking the whole
- * route down with a generic error boundary.
+ * The snapshot itself lives in Redis (one key per webapp). This map only
+ * dedupes concurrent lookups on the same lambda and avoids a Redis round-trip
+ * for a few seconds. It is not per-employee and never goes to the browser.
  *
- * Two things keep that from happening:
- * - `pending` dedupes concurrent lookups (the parallel catalogs share one query).
- * - `entries` reuses the result for a few seconds across invocations that land
- *   on the same lambda instance.
- *
- * Failures are never cached, and any role/assignment write clears the cache so
- * permission changes apply immediately on the instance that wrote them.
+ * Failures are never cached. Role/assignment writes clear memory and Redis.
  */
 const DEFAULT_TTL_MS = 60_000;
 const DEFAULT_MAX_ENTRIES = 500;

@@ -39,6 +39,25 @@ function isQuotaExceededError(error) {
         "name" in error &&
         error.name === "QuotaExceededError");
 }
+/**
+ * Slices that must survive a reload (offline boletas). Catalogs and tables
+ * are dropped first when the origin quota is full so the queue still saves.
+ * RBAC never lives here: it is resolved on the server.
+ */
+const PERSIST_WHEN_QUOTA_EXCEEDED = [
+    "receptions",
+    "session",
+    "formSavedData",
+];
+function slimStateForQuota(state) {
+    const initial = buildSliceInitialStates();
+    const next = { ...initial };
+    for (const sliceName of PERSIST_WHEN_QUOTA_EXCEEDED) {
+        next[sliceName] =
+            state[sliceName] ?? initial[sliceName];
+    }
+    return next;
+}
 function persistReduxStateToLocalStorage(state) {
     if (typeof document === "undefined") {
         return;
@@ -48,8 +67,22 @@ function persistReduxStateToLocalStorage(state) {
     }
     catch (error) {
         if (isQuotaExceededError(error)) {
-            console.warn("[@zauru-sdk/redux] localStorage quota exceeded; Redux state was not persisted.", { key: exports.LOCAL_STORAGE_REDUX_NAME, error });
-            return;
+            try {
+                const slim = JSON.stringify(slimStateForQuota(state));
+                try {
+                    localStorage.setItem(exports.LOCAL_STORAGE_REDUX_NAME, slim);
+                }
+                catch {
+                    localStorage.removeItem(exports.LOCAL_STORAGE_REDUX_NAME);
+                    localStorage.setItem(exports.LOCAL_STORAGE_REDUX_NAME, slim);
+                }
+                console.warn("[@zauru-sdk/redux] localStorage quota exceeded; persisted offline queue only.", { key: exports.LOCAL_STORAGE_REDUX_NAME });
+                return;
+            }
+            catch (slimError) {
+                console.warn("[@zauru-sdk/redux] localStorage quota exceeded; Redux state was not persisted.", { key: exports.LOCAL_STORAGE_REDUX_NAME, error: slimError });
+                return;
+            }
         }
         console.error("[@zauru-sdk/redux] Failed to persist Redux state to localStorage.", error);
     }

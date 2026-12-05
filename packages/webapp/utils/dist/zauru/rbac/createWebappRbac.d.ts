@@ -34,7 +34,7 @@ export declare function createWebappRbac(config: WebappRbacConfig): {
     requireAppAccessFromSession: (session: Session) => Promise<WebappAccessContext>;
     requirePermission: (headers: any, session: Session, key: string) => Promise<WebappAccessContext>;
     hasPermission: typeof hasPermissionInContext;
-    invalidateAccessCache: (employeeId?: number) => void;
+    invalidateAccessCache: (_employeeId?: number) => void;
     isSuperAdminEmail: (email: string | null | undefined) => boolean;
 };
 export type WebappRbac = ReturnType<typeof createWebappRbac>;
