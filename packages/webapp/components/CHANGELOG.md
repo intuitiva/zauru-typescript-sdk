@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.24.2](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.24.1...@zauru-sdk/components@6.24.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* aplicar la lista blanca de localStorage también al reautenticar ([23c6be2](https://github.com/intuitiva/zauru-typescript-sdk/commit/23c6be2ecd9531da8cf1e2640e52dd5b5f1e6ad6))
+
+
+
+
+
 ## [6.24.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.24.0...@zauru-sdk/components@6.24.1) (2026-12-05)
 
 **Note:** Version bump only for package @zauru-sdk/components

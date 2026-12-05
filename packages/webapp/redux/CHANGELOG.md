@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.11.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/redux@6.10.0...@zauru-sdk/redux@6.11.0) (2026-12-05)
+
+
+### Features
+
+* no persistir catálogos de Redux en localStorage ([c228c13](https://github.com/intuitiva/zauru-typescript-sdk/commit/c228c139d4887546eb9dde161e4a05d42b5e25c8))
+
+
+
+
+
 # [6.10.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/redux@6.9.0...@zauru-sdk/redux@6.10.0) (2026-12-05)
 
 
