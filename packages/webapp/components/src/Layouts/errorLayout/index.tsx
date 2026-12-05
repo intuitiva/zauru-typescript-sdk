@@ -140,11 +140,71 @@ export const ErrorLayout = ({
 
     const visibleMessage = message ?? describeRouteError(error);
     const supportDetails = describeErrorForSupport(error);
+    const heading =
+      !isRootLevel && title === "¡Ups!" ? "No se pudo cargar" : title;
+
+    const detailsToggle = (
+      <>
+        <button
+          type="button"
+          onClick={() => setShowDetails(!showDetails)}
+          className="mb-4 text-blue-600 hover:text-blue-500 underline-offset-2 hover:underline transition duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded"
+          aria-expanded={showDetails}
+        >
+          {showDetails ? "Ocultar detalles" : "Ver detalles"}
+        </button>
+        {showDetails && (
+          <pre className="mb-4 max-h-64 w-full overflow-auto rounded bg-gray-100 p-4 text-left text-xs text-gray-600 whitespace-pre-wrap">
+            {supportDetails}
+          </pre>
+        )}
+      </>
+    );
+
+    if (!isRootLevel) {
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" aria-hidden="true" />
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="zauru-route-error-title"
+            className="relative z-10 w-full max-w-lg rounded-lg bg-white p-6 shadow-lg"
+          >
+            <h1
+              id="zauru-route-error-title"
+              className="text-xl font-semibold text-red-600 mb-3"
+            >
+              {heading}
+            </h1>
+            <p className="text-gray-700 mb-4" role="alert">
+              {visibleMessage}
+            </p>
+            {detailsToggle}
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                Reintentar
+              </button>
+              <Link
+                to="/"
+                className="cursor-pointer rounded-md px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                Ir al inicio
+              </Link>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     const baseError = (
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <img src="/logo.png" alt="Zauru Logo" className="mb-8 h-20" />
-        <h1 className="text-3xl font-extrabold text-red-500 mb-6">{title}</h1>
+        <h1 className="text-3xl font-extrabold text-red-500 mb-6">{heading}</h1>
         <div className="w-full max-w-2xl flex flex-col items-center">
           <p className="text-xl text-gray-300 mb-8 text-center" role="alert">
             {visibleMessage}
@@ -153,6 +213,7 @@ export const ErrorLayout = ({
             <p className="text-sm text-gray-500 mb-4 text-center">{from}</p>
           )}
           <button
+            type="button"
             onClick={() => setShowDetails(!showDetails)}
             className="mb-4 text-blue-400 hover:text-blue-300 transition duration-300 cursor-pointer"
             aria-expanded={showDetails}
@@ -176,10 +237,6 @@ export const ErrorLayout = ({
         </div>
       </div>
     );
-
-    if (!isRootLevel) {
-      return baseError;
-    }
 
     return (
       <html lang="es" className="bg-gray-900 text-white">
