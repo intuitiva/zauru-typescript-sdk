@@ -41,24 +41,46 @@ function isQuotaExceededError(error: unknown): boolean {
 }
 
 /**
- * Slices that must survive a reload (offline boletas). Catalogs and tables
- * are dropped first when the origin quota is full so the queue still saves.
- * RBAC never lives here: it is resolved on the server.
+ * Cache slices that are cheap to refetch. Dropped first when the origin
+ * quota is full, unless the app set `keepWhenQuotaExceeded`.
  */
-const PERSIST_WHEN_QUOTA_EXCEEDED: Array<keyof RootState> = [
-  "receptions",
-  "session",
-  "formSavedData",
-];
+const DEFAULT_DROP_ON_QUOTA = new Set(["catalogs", "tables", "webappTables"]);
+
+type PersistSliceName = string;
+
+let keepWhenQuotaExceeded: PersistSliceName[] | undefined;
+
+export type ReduxPersistConfig = {
+  /**
+   * Slice names to keep when `localStorage` is full, in priority order.
+   * Everything else is reset to its initial value. Call from the app so each
+   * webapp chooses what must survive a reload (session, drafts, queues, …).
+   */
+  keepWhenQuotaExceeded: PersistSliceName[];
+};
+
+/** Per-app persist policy. Call once on startup, before the first dispatch. */
+export function configureReduxPersist(config: ReduxPersistConfig): void {
+  keepWhenQuotaExceeded = [...config.keepWhenQuotaExceeded];
+}
 
 function slimStateForQuota(state: RootState): RootState {
   const initial = buildSliceInitialStates() as RootState;
-  const next = { ...initial };
-  for (const sliceName of PERSIST_WHEN_QUOTA_EXCEEDED) {
-    (next as Record<string, unknown>)[sliceName as string] =
-      state[sliceName] ?? initial[sliceName];
+  const next = { ...initial } as Record<string, unknown>;
+  const stateRecord = state as Record<string, unknown>;
+
+  if (keepWhenQuotaExceeded?.length) {
+    for (const sliceName of keepWhenQuotaExceeded) {
+      next[sliceName] = stateRecord[sliceName] ?? initial[sliceName as never];
+    }
+    return next as RootState;
   }
-  return next;
+
+  for (const sliceName of Object.keys(initial)) {
+    if (DEFAULT_DROP_ON_QUOTA.has(sliceName)) continue;
+    next[sliceName] = stateRecord[sliceName] ?? initial[sliceName as never];
+  }
+  return next as RootState;
 }
 
 function persistReduxStateToLocalStorage(state: RootState): void {
@@ -78,7 +100,7 @@ function persistReduxStateToLocalStorage(state: RootState): void {
           localStorage.setItem(LOCAL_STORAGE_REDUX_NAME, slim);
         }
         console.warn(
-          "[@zauru-sdk/redux] localStorage quota exceeded; persisted offline queue only.",
+          "[@zauru-sdk/redux] localStorage quota exceeded; persisted a reduced snapshot.",
           { key: LOCAL_STORAGE_REDUX_NAME },
         );
         return;
