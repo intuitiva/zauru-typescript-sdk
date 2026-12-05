@@ -32,6 +32,10 @@ import {
   normalizePermissionKeys,
 } from "./catalog.js";
 import { createAccessCache } from "./accessCache.js";
+import {
+  requirePermissionOrFail as gateOrFail,
+  requirePermissionOrMessage as gateOrMessage,
+} from "./permissionGate.js";
 
 const deletedAt = () => new Date().toISOString();
 
@@ -536,6 +540,24 @@ export function createWebappRbac(config: WebappRbacConfig) {
     return context;
   };
 
+  const rbacApi = {
+    requirePermission,
+  };
+
+  const requirePermissionOrFail = (
+    request: Request,
+    headers: unknown,
+    session: Session,
+    permission: string,
+  ) => gateOrFail(rbacApi, request, headers, session, permission);
+
+  const requirePermissionOrMessage = (
+    request: Request,
+    headers: unknown,
+    session: Session,
+    permission: string,
+  ) => gateOrMessage(rbacApi, request, headers, session, permission);
+
   return {
     config,
     getTableIds,
@@ -553,6 +575,8 @@ export function createWebappRbac(config: WebappRbacConfig) {
     requireAppAccess,
     requireAppAccessFromSession,
     requirePermission,
+    requirePermissionOrFail,
+    requirePermissionOrMessage,
     hasPermission: hasPermissionInContext,
     invalidateAccessCache,
     isSuperAdminEmail: (email: string | null | undefined) =>

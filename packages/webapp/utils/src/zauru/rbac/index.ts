@@ -23,3 +23,11 @@ export {
   type UpdateRoleInput,
   type WebappRbac,
 } from "./createWebappRbac.js";
+export {
+  requirePermissionOrFail,
+  requirePermissionOrMessage,
+  type PermissionGateFail,
+  type PermissionGateOk,
+  type PermissionGateResult,
+  type PermissionRbac,
+} from "./permissionGate.js";
