@@ -122,7 +122,13 @@ const sdkCatalogHandlers: Record<string, CatalogHandler> = {
   },
   invoiceForms: ({ session }) => getFormsByDocumentType(session, "invoice"),
   caseForms: ({ session }) => getFormsByDocumentType(session, "case"),
-  paymentTerms: ({ session }) => getPaymentTerms(session),
+  paymentTerms: ({ session, url }) =>
+    getPaymentTerms(session, {
+      includeAllowedDiscounts:
+        url.searchParams.get("includeDiscounts") === "true",
+      includeAllowedPaymentTerms:
+        url.searchParams.get("includePaymentTerms") === "true",
+    }),
   invoicesByLab: ({ headers, session }) =>
     getInvoicesByLabAgency(headers, session),
   invoicesByCurrentAgency: ({ session, url }) => {
