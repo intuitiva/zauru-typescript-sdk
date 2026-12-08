@@ -199,6 +199,8 @@ export declare const getGraphQLPurchaseOrderBetweenDates: (session: Session, dat
     paid?: boolean;
     limit?: number;
 }) => Promise<AxiosUtilsResponse<PurchaseOrderGraphQL[]>>;
+export declare function messageFromZauruDestroyError(error: unknown): string;
+export declare function userMsgFromAxiosUtils(userMsg: string | undefined): string;
 /**
  * deletePurchaseOrder
  * @param headers

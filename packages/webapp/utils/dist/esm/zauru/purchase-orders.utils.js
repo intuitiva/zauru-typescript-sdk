@@ -1,5 +1,5 @@
 import { CURRENCY_PREFIX, buildPurchaseOrderDetailsCostAttributes, calculatePurchaseOrderFinancials, getNewlyAppliedRejectionRuleSteps, getNewDateByFormat, getStringFullDate, getZauruDateByText, handlePossibleAxiosErrors, mergeJsonMemo, parseJsonMemo, } from "@zauru-sdk/common";
-import { commitSession, createNewPurchaseOrder, deleteDelivery, deletePurchaseOrder, deleteReception, getLotesWithPurchaseFormated, getPurchase, getPurchaseOrder, getPurchasesListDataTables, getVariablesByName, inactivarLote, updateReceivedPurchaseOrder, } from "@zauru-sdk/services";
+import { commitSession, createNewPurchaseOrder, deleteDelivery, deletePurchaseOrder, deleteReception, getDischargeDetailsByPurchaseOrderIds, getLotesWithPurchaseFormated, getPurchase, getPurchaseOrder, getPurchasesListDataTables, getVariablesByName, inactivarLote, updateReceivedPurchaseOrder, userMsgFromAxiosUtils, } from "@zauru-sdk/services";
 import { getActiveRejectionPercentageAdjustmentRules } from "./rejectionPercentageAdjustmentRules.utils.js";
 /**
  * Obtiene el listado de ordenes de compra, formateado especialmente para armar la tabla de edición de porcentajes y tolerancia
@@ -401,6 +401,15 @@ export const deletePurchaseOrderProcess = async (headers, session, id) => {
         if (poError || !purchaseOrder) {
             throw new Error(poUserMsg);
         }
+        const dischargeDetails = await getDischargeDetailsByPurchaseOrderIds(session, headers, [purchaseOrder.id]);
+        if (dischargeDetails.error) {
+            throw new Error(userMsgFromAxiosUtils(dischargeDetails.userMsg) ||
+                "No se pudieron consultar los pagos de la orden de compra");
+        }
+        const hasOpenDischarges = (dischargeDetails.data ?? []).some((detail) => detail.discharge != null && detail.discharge.voided !== true);
+        if (hasOpenDischarges) {
+            throw new Error("No se puede eliminar: tiene pagos asociados.");
+        }
         //Elimino las recepciones si es que tiene
         for (const reception of purchaseOrder.receptions) {
             if (reception.received && !reception.voided) {
@@ -423,9 +432,17 @@ export const deletePurchaseOrderProcess = async (headers, session, id) => {
         }
         const responseDeletePO = await deletePurchaseOrder(headers, id);
         if (responseDeletePO.error) {
-            throw new Error(responseDeletePO.userMsg);
+            throw new Error(userMsgFromAxiosUtils(responseDeletePO.userMsg) ||
+                "No se pudo eliminar la orden de compra");
         }
         return true;
+    }).then((result) => {
+        if (!result.error)
+            return result;
+        return {
+            ...result,
+            userMsg: userMsgFromAxiosUtils(result.userMsg),
+        };
     });
 };
 /**
