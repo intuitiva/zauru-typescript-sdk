@@ -482,38 +482,6 @@ export const getGraphQLPurchaseOrderBetweenDates = (session, dates, config = {})
         return responseData;
     });
 };
-function railsMessagesFromZauruError(error) {
-    const raw = error instanceof Error ? error.message : String(error ?? "");
-    const jsonStart = raw.indexOf("{");
-    if (jsonStart < 0)
-        return null;
-    try {
-        const data = JSON.parse(raw.slice(jsonStart));
-        const collected = [];
-        for (const value of Object.values(data)) {
-            if (Array.isArray(value)) {
-                collected.push(...value.filter((item) => typeof item === "string" && item.trim() !== ""));
-            }
-            else if (typeof value === "string" && value.trim()) {
-                collected.push(value);
-            }
-        }
-        return collected.length > 0 ? collected.join(". ") : null;
-    }
-    catch {
-        return null;
-    }
-}
-export function messageFromZauruDestroyError(error) {
-    return (railsMessagesFromZauruError(error) ??
-        (error instanceof Error
-            ? error.message
-            : "No se pudo eliminar la orden de compra"));
-}
-export function userMsgFromAxiosUtils(userMsg) {
-    const raw = String(userMsg ?? "").replace(/^Error message:\s*(?:Error:\s*)?/, "");
-    return railsMessagesFromZauruError(raw) ?? raw;
-}
 /**
  * deletePurchaseOrder
  * @param headers
@@ -522,20 +490,8 @@ export function userMsgFromAxiosUtils(userMsg) {
  */
 export const deletePurchaseOrder = (headers, id) => {
     return handlePossibleAxiosErrors(async () => {
-        try {
-            await httpZauru.delete(`/purchases/purchase_orders/${id}.json?destroy=true`, { headers });
-            return true;
-        }
-        catch (error) {
-            throw new Error(messageFromZauruDestroyError(error));
-        }
-    }).then((result) => {
-        if (!result.error)
-            return result;
-        return {
-            ...result,
-            userMsg: userMsgFromAxiosUtils(result.userMsg),
-        };
+        await httpZauru.delete(`/purchases/purchase_orders/${id}.json?destroy=true`, { headers });
+        return true;
     });
 };
 /**
