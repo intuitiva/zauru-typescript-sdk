@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.40.3](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.40.2...@zauru-sdk/utils@6.40.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* mostrar el error de Zauru al eliminar una orden de compra ([8cd1de7](https://github.com/intuitiva/zauru-typescript-sdk/commit/8cd1de7e6eba60475e51952d7d914a62123f4b95))
+
+
+
+
+
 ## [6.40.2](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.40.1...@zauru-sdk/utils@6.40.2) (2026-12-07)
 
 **Note:** Version bump only for package @zauru-sdk/utils
