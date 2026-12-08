@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.40.4](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.40.3...@zauru-sdk/utils@6.40.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* quitar el parseo extra al eliminar una orden de compra ([c5609a8](https://github.com/intuitiva/zauru-typescript-sdk/commit/c5609a8621a7054d22a8310a27ea6d7324a6b98e))
+
+
+
+
+
 ## [6.40.3](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/utils@6.40.2...@zauru-sdk/utils@6.40.3) (2026-12-08)
 
 
