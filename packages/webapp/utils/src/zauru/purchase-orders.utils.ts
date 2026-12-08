@@ -17,6 +17,7 @@ import {
   deleteDelivery,
   deletePurchaseOrder,
   deleteReception,
+  getDischargeDetailsByPurchaseOrderIds,
   getLotesWithPurchaseFormated,
   getPurchase,
   getPurchaseOrder,
@@ -24,6 +25,7 @@ import {
   getVariablesByName,
   inactivarLote,
   updateReceivedPurchaseOrder,
+  userMsgFromAxiosUtils,
 } from "@zauru-sdk/services";
 import {
   AxiosUtilsResponse,
@@ -679,6 +681,24 @@ export const deletePurchaseOrderProcess = async (
       throw new Error(poUserMsg);
     }
 
+    const dischargeDetails = await getDischargeDetailsByPurchaseOrderIds(
+      session,
+      headers,
+      [purchaseOrder.id],
+    );
+    if (dischargeDetails.error) {
+      throw new Error(
+        userMsgFromAxiosUtils(dischargeDetails.userMsg) ||
+          "No se pudieron consultar los pagos de la orden de compra",
+      );
+    }
+    const hasOpenDischarges = (dischargeDetails.data ?? []).some(
+      (detail) => detail.discharge != null && detail.discharge.voided !== true,
+    );
+    if (hasOpenDischarges) {
+      throw new Error("No se puede eliminar: tiene pagos asociados.");
+    }
+
     //Elimino las recepciones si es que tiene
     for (const reception of purchaseOrder.receptions) {
       if (reception.received && !reception.voided) {
@@ -713,10 +733,19 @@ export const deletePurchaseOrderProcess = async (
 
     const responseDeletePO = await deletePurchaseOrder(headers, id);
     if (responseDeletePO.error) {
-      throw new Error(responseDeletePO.userMsg);
+      throw new Error(
+        userMsgFromAxiosUtils(responseDeletePO.userMsg) ||
+          "No se pudo eliminar la orden de compra",
+      );
     }
 
     return true;
+  }).then((result) => {
+    if (!result.error) return result;
+    return {
+      ...result,
+      userMsg: userMsgFromAxiosUtils(result.userMsg),
+    };
   });
 };
 
