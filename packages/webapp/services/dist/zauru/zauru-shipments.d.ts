@@ -1,5 +1,5 @@
 import type { Session } from "@remix-run/node";
-import { AxiosUtilsResponse, ShipmentGraphQL } from "@zauru-sdk/types";
+import { AxiosUtilsResponse, BookingWriteResponse, ShipmentGraphQL } from "@zauru-sdk/types";
 /**
  * getShipments
  */
@@ -29,12 +29,10 @@ export declare function getShipments(session: Session, config: {
         endDate: string;
     };
 }): Promise<AxiosUtilsResponse<ShipmentGraphQL[]>>;
-/**
- * receiveShipment_booking
- * @param headers
- * @param id
- * @returns
- */
+/** Confirma la entrega. Con `returnShipment` devuelve el estado final guardado. */
+export declare function receiveShipment_booking(headers: any, id: string | number, options: {
+    returnShipment: true;
+}): Promise<AxiosUtilsResponse<BookingWriteResponse>>;
 export declare function receiveShipment_booking(headers: any, id: string | number): Promise<AxiosUtilsResponse<boolean>>;
 export declare function receiveTransit(headers: any, body: Partial<ShipmentGraphQL>): Promise<AxiosUtilsResponse<boolean>>;
 /**

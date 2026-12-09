@@ -3,13 +3,7 @@ import { httpZauru } from "./httpZauru.js";
 import { getGraphQLAPIHeaders } from "../common.js";
 import { httpGraphQLAPI } from "./httpGraphQL.js";
 import { getBookingByPurchaseOrderAndReferenceStringQuery, getShipmentsStringQuery, } from "@zauru-sdk/graphql";
-/**
- * insertBookings
- * @param headers
- * @param body
- * @returns
- */
-export const insertBookings = async (headers, body, temp_purchase_order_id) => {
+function postBooking(headers, body, temp_purchase_order_id) {
     return handlePossibleAxiosErrors(async () => {
         const sendBody = {
             shipment: {
@@ -26,7 +20,14 @@ export const insertBookings = async (headers, body, temp_purchase_order_id) => {
         });
         return response.data;
     });
-};
+}
+/** Crea una reserva en Baculo y devuelve el envío con sus movimientos. */
+export function createBooking(headers, body, temp_purchase_order_id) {
+    return postBooking(headers, body, temp_purchase_order_id);
+}
+export function insertBookings(headers, body, temp_purchase_order_id) {
+    return postBooking(headers, body, temp_purchase_order_id);
+}
 /**
  * getDeliveryByBooking
  * @param headers

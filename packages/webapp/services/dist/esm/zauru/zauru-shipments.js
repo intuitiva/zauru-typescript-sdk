@@ -3,6 +3,7 @@ import { getGraphQLAPIHeaders } from "../common.js";
 import { httpGraphQLAPI } from "./httpGraphQL.js";
 import { getShipmentsStringQuery } from "@zauru-sdk/graphql";
 import { httpZauru } from "./httpZauru.js";
+import { getDeliveryByBooking } from "./zauru-bookings.js";
 /**
  * getShipments
  */
@@ -32,19 +33,11 @@ export async function getShipments(session, config) {
         return registers;
     });
 }
-/**
- * receiveShipment_booking
- * @param headers
- * @param id
- * @returns
- */
-export async function receiveShipment_booking(headers, id) {
-    return handlePossibleAxiosErrors(async () => {
-        await httpZauru.get(`/inventories/bookings/${id}/deliver.json`, {
-            headers,
-        });
-        return true;
-    });
+export async function receiveShipment_booking(headers, id, options) {
+    const response = await getDeliveryByBooking(headers, id);
+    if (options?.returnShipment || response.error)
+        return response;
+    return { ...response, data: true };
 }
 export async function receiveTransit(headers, body) {
     return handlePossibleAxiosErrors(async () => {
