@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.6.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@appocus/auth-react-router@0.6.0...@appocus/auth-react-router@0.6.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* exportar los tipos de auth para resolución bundler ([026ff30](https://github.com/intuitiva/zauru-typescript-sdk/commit/026ff307a17c8f1682941354b9a1cfb42128f07b))
+
+
+
+
+
 # [0.6.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@appocus/auth-react-router@0.5.78...@appocus/auth-react-router@0.6.0) (2026-12-09)
 
 
