@@ -1,8 +1,7 @@
 import { AxiosUtilsResponse, BookingWriteResponse, InsertBookingBody, ShipmentGraphQL } from "@zauru-sdk/types";
 import { Session } from "@remix-run/node";
 /** Crea una reserva en Baculo y devuelve el envío con sus movimientos. */
-export declare function createBooking(headers: any, body: Partial<InsertBookingBody>, temp_purchase_order_id?: string): Promise<AxiosUtilsResponse<BookingWriteResponse>>;
-export declare function insertBookings(headers: any, body: Partial<InsertBookingBody>, temp_purchase_order_id?: string): Promise<AxiosUtilsResponse<ShipmentGraphQL>>;
+export declare function insertBookings(headers: any, body: Partial<InsertBookingBody>, temp_purchase_order_id?: string): Promise<AxiosUtilsResponse<BookingWriteResponse>>;
 /**
  * getDeliveryByBooking
  * @param headers
