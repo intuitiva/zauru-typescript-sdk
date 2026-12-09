@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.6.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@appocus/auth-react-router@0.5.78...@appocus/auth-react-router@0.6.0) (2026-12-09)
+
+
+### Features
+
+* reutilizar la sesión por petición en Appocus ([51d02d5](https://github.com/intuitiva/zauru-typescript-sdk/commit/51d02d51a9563c9ff45766e99a3f90fc7447716e))
+
+
+
+
+
 ## [0.5.78](https://github.com/intuitiva/zauru-typescript-sdk/compare/@appocus/auth-react-router@0.5.77...@appocus/auth-react-router@0.5.78) (2026-12-08)
 
 **Note:** Version bump only for package @appocus/auth-react-router
