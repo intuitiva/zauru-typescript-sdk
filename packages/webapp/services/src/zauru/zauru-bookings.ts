@@ -14,11 +14,12 @@ import {
   getShipmentsStringQuery,
 } from "@zauru-sdk/graphql";
 
-function postBooking<T>(
+/** Crea una reserva en Baculo y devuelve el envío con sus movimientos. */
+export function insertBookings(
   headers: any,
   body: Partial<InsertBookingBody>,
-  temp_purchase_order_id?: string
-): Promise<AxiosUtilsResponse<T>> {
+  temp_purchase_order_id?: string,
+): Promise<AxiosUtilsResponse<BookingWriteResponse>> {
   return handlePossibleAxiosErrors(async () => {
     const sendBody: any = {
       shipment: {
@@ -33,7 +34,7 @@ function postBooking<T>(
       sendBody[`temp_purchase_order_id`] = `${temp_purchase_order_id}`;
     }
 
-    const response = await httpZauru.post<T>(
+    const response = await httpZauru.post<BookingWriteResponse>(
       `/inventories/bookings.json`,
       sendBody,
       {
@@ -43,23 +44,6 @@ function postBooking<T>(
 
     return response.data;
   });
-}
-
-/** Crea una reserva en Baculo y devuelve el envío con sus movimientos. */
-export function createBooking(
-  headers: any,
-  body: Partial<InsertBookingBody>,
-  temp_purchase_order_id?: string,
-): Promise<AxiosUtilsResponse<BookingWriteResponse>> {
-  return postBooking(headers, body, temp_purchase_order_id);
-}
-
-export function insertBookings(
-  headers: any,
-  body: Partial<InsertBookingBody>,
-  temp_purchase_order_id?: string,
-): Promise<AxiosUtilsResponse<ShipmentGraphQL>> {
-  return postBooking(headers, body, temp_purchase_order_id);
 }
 
 /**
