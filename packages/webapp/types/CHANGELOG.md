@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.52.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.51.0...@zauru-sdk/types@6.52.0) (2026-12-09)
+
+
+### Features
+
+* exponer el envío y sus movimientos al reservar o entregar ([cdd56b6](https://github.com/intuitiva/zauru-typescript-sdk/commit/cdd56b6c3c3ad74c8b07480a8ae33d5f0ef797fb))
+
+
+
+
+
 # [6.51.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.50.0...@zauru-sdk/types@6.51.0) (2026-12-05)
 
 
