@@ -12,11 +12,14 @@ export declare const authMiddleware: ({ request }: {
 export declare const loginMiddleware: ({ request }: {
     request: Request;
 }) => Promise<void>;
-/**
- * After-handler middleware that bumps the session cookie / Redis TTL when a
- * `code` cookie is present. Errors are swallowed so a failed refresh never breaks
- * the underlying response.
- */
-export declare function sessionRefreshMiddleware({ request }: {
+type SessionRefreshOptions = {
+    shouldRefresh?: (request: Request, response: Response) => boolean;
+};
+/** Refreshes the cookie and Redis TTL after requests selected by the app. */
+export declare function createSessionRefreshMiddleware({ shouldRefresh }?: SessionRefreshOptions): ({ request }: {
     request: Request;
-}, next: () => Promise<Response>): Promise<Response>;
+}, next: () => Promise<Response>) => Promise<Response>;
+export declare const sessionRefreshMiddleware: ({ request }: {
+    request: Request;
+}, next: () => Promise<Response>) => Promise<Response>;
+export {};
