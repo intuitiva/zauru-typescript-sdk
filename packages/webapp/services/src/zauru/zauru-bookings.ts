@@ -1,6 +1,7 @@
 import { arrayToObject, handlePossibleAxiosErrors } from "@zauru-sdk/common";
 import {
   AxiosUtilsResponse,
+  BookingWriteResponse,
   InsertBookingBody,
   ShipmentGraphQL,
 } from "@zauru-sdk/types";
@@ -13,17 +14,11 @@ import {
   getShipmentsStringQuery,
 } from "@zauru-sdk/graphql";
 
-/**
- * insertBookings
- * @param headers
- * @param body
- * @returns
- */
-export const insertBookings = async (
+function postBooking<T>(
   headers: any,
   body: Partial<InsertBookingBody>,
   temp_purchase_order_id?: string
-): Promise<AxiosUtilsResponse<ShipmentGraphQL>> => {
+): Promise<AxiosUtilsResponse<T>> {
   return handlePossibleAxiosErrors(async () => {
     const sendBody: any = {
       shipment: {
@@ -38,7 +33,7 @@ export const insertBookings = async (
       sendBody[`temp_purchase_order_id`] = `${temp_purchase_order_id}`;
     }
 
-    const response = await httpZauru.post<ShipmentGraphQL>(
+    const response = await httpZauru.post<T>(
       `/inventories/bookings.json`,
       sendBody,
       {
@@ -48,7 +43,24 @@ export const insertBookings = async (
 
     return response.data;
   });
-};
+}
+
+/** Crea una reserva en Baculo y devuelve el envío con sus movimientos. */
+export function createBooking(
+  headers: any,
+  body: Partial<InsertBookingBody>,
+  temp_purchase_order_id?: string,
+): Promise<AxiosUtilsResponse<BookingWriteResponse>> {
+  return postBooking(headers, body, temp_purchase_order_id);
+}
+
+export function insertBookings(
+  headers: any,
+  body: Partial<InsertBookingBody>,
+  temp_purchase_order_id?: string,
+): Promise<AxiosUtilsResponse<ShipmentGraphQL>> {
+  return postBooking(headers, body, temp_purchase_order_id);
+}
 
 /**
  * getDeliveryByBooking
@@ -58,14 +70,14 @@ export const insertBookings = async (
  */
 export const getDeliveryByBooking = async (
   headers: any,
-  shipment_id: number
-) => {
+  shipment_id: string | number,
+): Promise<AxiosUtilsResponse<BookingWriteResponse>> => {
   return handlePossibleAxiosErrors(async () => {
     if (!shipment_id) {
       throw new Error("No hay un shipment_id, en getDeliveryByBooking");
     }
 
-    const response = await httpZauru.get<any>(
+    const response = await httpZauru.get<BookingWriteResponse>(
       `/inventories/bookings/${shipment_id}/deliver.json`,
       {
         headers,

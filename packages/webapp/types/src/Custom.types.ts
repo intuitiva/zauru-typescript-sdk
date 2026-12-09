@@ -209,6 +209,41 @@ export type ExtendedInsertBookingBody = {
 export type InsertBookingBody = Omit<Partial<ShipmentGraphQL>, "movements"> &
   ExtendedInsertBookingBody;
 
+export type BookingWriteMovement = {
+  id: number;
+  entity_id: number | null;
+  shipment_id: number;
+  item_id: number;
+  serial_id: number | null;
+  lot_id: number | null;
+  booked_quantity: string | number;
+  delivered_quantity: string | number | null;
+  reference: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Campos del envío devuelto por las mutaciones REST de bookings. */
+export type BookingWriteResponse = Pick<
+  ShipmentGraphQL,
+  "id" | "zid" | "needs_transport" | "booker_id" | "agency_from_id" |
+  "agency_to_id" | "planned_delivery" | "created_at" | "shipped" | "delivered" |
+  "voided" | "returned"
+> & {
+  entity_id: number;
+  id_number: string | null;
+  reference: string | null;
+  payee_id: number | null;
+  creator_id: number;
+  updater_id: number;
+  updated_at: string;
+  delivered_at: string | null;
+  deliverer_id: number | null;
+  movements_count: number;
+  lock_version: number;
+  movements: BookingWriteMovement[];
+};
+
 export type ConsolidatePurchaseOrderAttributes = {
   [index: number]: {
     consolidated: string;

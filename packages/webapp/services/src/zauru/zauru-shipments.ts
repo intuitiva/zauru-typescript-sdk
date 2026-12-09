@@ -1,10 +1,11 @@
 import type { Session } from "@remix-run/node";
 import { arrayToObject, handlePossibleAxiosErrors } from "@zauru-sdk/common";
-import { AxiosUtilsResponse, ShipmentGraphQL } from "@zauru-sdk/types";
+import { AxiosUtilsResponse, BookingWriteResponse, ShipmentGraphQL } from "@zauru-sdk/types";
 import { getGraphQLAPIHeaders } from "../common.js";
 import { httpGraphQLAPI } from "./httpGraphQL.js";
 import { getShipmentsStringQuery } from "@zauru-sdk/graphql";
 import { httpZauru } from "./httpZauru.js";
+import { getDeliveryByBooking } from "./zauru-bookings.js";
 
 /**
  * getShipments
@@ -79,23 +80,24 @@ export async function getShipments(
   });
 }
 
-/**
- * receiveShipment_booking
- * @param headers
- * @param id
- * @returns
- */
+/** Confirma la entrega. Con `returnShipment` devuelve el estado final guardado. */
 export async function receiveShipment_booking(
   headers: any,
   id: string | number,
-): Promise<AxiosUtilsResponse<boolean>> {
-  return handlePossibleAxiosErrors(async () => {
-    await httpZauru.get<any>(`/inventories/bookings/${id}/deliver.json`, {
-      headers,
-    });
-
-    return true;
-  });
+  options: { returnShipment: true },
+): Promise<AxiosUtilsResponse<BookingWriteResponse>>;
+export async function receiveShipment_booking(
+  headers: any,
+  id: string | number,
+): Promise<AxiosUtilsResponse<boolean>>;
+export async function receiveShipment_booking(
+  headers: any,
+  id: string | number,
+  options?: { returnShipment: true },
+): Promise<AxiosUtilsResponse<BookingWriteResponse | boolean>> {
+  const response = await getDeliveryByBooking(headers, id);
+  if (options?.returnShipment || response.error) return response;
+  return { ...response, data: true };
 }
 
 export async function receiveTransit(
