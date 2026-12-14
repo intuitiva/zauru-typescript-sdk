@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.54.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.54.0...@zauru-sdk/types@6.54.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* incluir id en StockWriteResponse ([401a3ca](https://github.com/intuitiva/zauru-typescript-sdk/commit/401a3ca622a40ce8ddf22ef7d3c9c1449b6b2881))
+
+
+
+
+
 # [6.54.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.53.2...@zauru-sdk/types@6.54.0) (2026-12-14)
 
 
