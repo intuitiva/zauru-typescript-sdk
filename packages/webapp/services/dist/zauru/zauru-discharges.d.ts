@@ -77,4 +77,10 @@ export declare const getDischargeByReferenceWithGraphQLHeaders: (graphqlHeaders:
     reference: string;
     amount: number;
 } | null>>;
+/** Non-void discharges with the requested cheque receipts in the selected entity. */
+export declare const getDischargesByReceiptsWithGraphQLHeaders: (graphqlHeaders: Record<string, string>, receipts: readonly string[]) => Promise<AxiosUtilsResponse<{
+    id: number;
+    receipt: string;
+    reference: string | null;
+}[]>>;
 export {};

@@ -225,6 +225,7 @@ export declare const getDischargeDetailsByPurchaseOrderIdsStringQuery: (purchase
  */
 export declare const getDischargeMethodsStringQuery = "\nquery getDischargeMethods {\n  discharge_methods(where: { active: { _eq: true } }, order_by: { id: asc }) {\n    id\n    name\n    account_id\n    active\n  }\n}\n";
 /** Un descargo por su referencia, para detectar duplicados antes de crear. */
+export declare const getDischargesByReceiptsQuery = "\nquery GetDischargesByReceipts($receipts: [String!]!) {\n  discharges(where: { receipt: { _in: $receipts }, voided: { _eq: false } }) {\n    id\n    receipt\n    reference\n  }\n}\n";
 export declare const getDischargesByReferenceStringQuery: (reference: string) => string;
 export declare const getDischargeByIdStringQuery: (id: number | string) => string;
 /** Items de la entidad seleccionada por código exacto. */
