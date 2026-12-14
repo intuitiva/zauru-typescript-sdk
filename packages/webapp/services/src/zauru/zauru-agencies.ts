@@ -56,6 +56,8 @@ export const createAgency = async (
     phone?: string;
     address_line_1?: string;
     city_name?: string;
+    notes?: string;
+    agency_category_id?: number;
   }
 ): Promise<AxiosUtilsResponse<AgencyWriteResponse>> => {
   return handlePossibleAxiosErrors(async () => {
@@ -72,6 +74,8 @@ export const createAgency = async (
           phone: body.phone,
           address_line_1: body.address_line_1,
           city_name: body.city_name,
+          notes: body.notes,
+          agency_category_id: body.agency_category_id,
         },
       },
       { headers }
