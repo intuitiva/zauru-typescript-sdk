@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.27.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/graphql@6.26.0...@zauru-sdk/graphql@6.27.0) (2026-12-14)
+
+
+### Features
+
+* consultar egresos por folio de cheque ([0ad4fb5](https://github.com/intuitiva/zauru-typescript-sdk/commit/0ad4fb5d631b9d788f948ec38642746d9d5f1ae0))
+
+
+
+
+
 # [6.26.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/graphql@6.25.0...@zauru-sdk/graphql@6.26.0) (2026-11-30)
 
 

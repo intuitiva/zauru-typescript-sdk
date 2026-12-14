@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.45.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.44.1...@zauru-sdk/services@6.45.0) (2026-12-14)
+
+
+### Features
+
+* consultar egresos por folio de cheque ([0ad4fb5](https://github.com/intuitiva/zauru-typescript-sdk/commit/0ad4fb5d631b9d788f948ec38642746d9d5f1ae0))
+
+
+
+
+
 ## [6.44.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.44.0...@zauru-sdk/services@6.44.1) (2026-12-14)
 
 **Note:** Version bump only for package @zauru-sdk/services
