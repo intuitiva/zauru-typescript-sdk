@@ -1,4 +1,4 @@
-import { AgencyGraphQL, EmployeeGraphQL, ItemGraphQL, LotGraphQL, LotStockGraphQL, MembershipGraphQL, MovementGraphQL, PriceListGraphQL, ProfileGraphQL, PurchaseOrderGraphQL, ShipmentGraphQL, StockGraphQL, SuggestedPriceGraphQL, WebAppRowGraphQL } from "./GraphQL.types";
+import { AgencyGraphQL, EmployeeGraphQL, ItemGraphQL, LotGraphQL, LotStockGraphQL, MembershipGraphQL, MovementGraphQL, PriceListGraphQL, ProfileGraphQL, PurchaseOrderGraphQL, ShipmentGraphQL, StockGraphQL, SuggestedPriceGraphQL, TaggingShipmentGraphQL, WebAppRowGraphQL } from "./GraphQL.types";
 export type SpecialItem = {
     item: number;
     provider: number;
@@ -159,6 +159,7 @@ export type RejectionPercentageLayers = {
 };
 export type ExtendedInsertBookingBody = {
     movements: Partial<MovementGraphQL>[];
+    tagging_shipments?: TaggingShipmentGraphQL[];
 };
 export type InsertBookingBody = Omit<Partial<ShipmentGraphQL>, "movements"> & ExtendedInsertBookingBody;
 export type BookingWriteMovement = {

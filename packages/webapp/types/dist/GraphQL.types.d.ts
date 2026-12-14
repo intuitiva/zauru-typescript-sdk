@@ -378,6 +378,11 @@ export type TaggingInvoiceGraphQL = {
     invoice_id: number;
     tag_id: number;
 };
+export type TaggingShipmentGraphQL = {
+    id: number;
+    shipment_id: number;
+    tag_id: number;
+};
 export type InvoiceGraphQL = {
     id: number;
     zid: number;

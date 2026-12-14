@@ -13,6 +13,13 @@ export function insertBookings(headers, body, temp_purchase_order_id) {
             },
         };
         delete sendBody.shipment.movements;
+        delete sendBody.shipment.tagging_shipments;
+        if (body.tagging_shipments?.length) {
+            sendBody.shipment.tag_ids = [
+                "",
+                ...body.tagging_shipments.map((x) => `${x.tag_id}`),
+            ];
+        }
         if (temp_purchase_order_id) {
             sendBody[`temp_purchase_order_id`] = `${temp_purchase_order_id}`;
         }
