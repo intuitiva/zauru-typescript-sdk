@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.42.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.41.0...@zauru-sdk/services@6.42.0) (2026-12-14)
+
+
+### Features
+
+* tipar AgencyWriteResponse y stocks en BookingWriteResponse ([b5fd44f](https://github.com/intuitiva/zauru-typescript-sdk/commit/b5fd44f3ed3ff9ccd2abd88f47394a72f0992a32))
+
+
+
+
+
 # [6.41.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.40.2...@zauru-sdk/services@6.41.0) (2026-12-09)
 
 
