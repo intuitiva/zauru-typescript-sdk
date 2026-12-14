@@ -175,8 +175,9 @@ export type BookingWriteMovement = {
     created_at: string;
     updated_at: string;
 };
-/** Stock REST (tabla `stocks`, PK entity+item+agency). GraphQL anida un recorte. */
+/** Stock REST (tabla `stocks`, único por entity+item+agency). GraphQL anida un recorte. */
 export type StockWriteResponse = Pick<StockGraphQL, "available" | "incoming" | "outgoing"> & {
+    id: number;
     entity_id: number;
     item_id: number;
     agency_id: number;
