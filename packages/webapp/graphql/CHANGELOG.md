@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.27.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/graphql@6.27.0...@zauru-sdk/graphql@6.27.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* incluir estado de órdenes consultadas por ID ([c927bc3](https://github.com/intuitiva/zauru-typescript-sdk/commit/c927bc3b12f7907d8c83943492f438d8b630ea2e))
+
+
+
+
+
 # [6.27.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/graphql@6.26.0...@zauru-sdk/graphql@6.27.0) (2026-12-14)
 
 
