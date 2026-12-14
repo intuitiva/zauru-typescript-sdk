@@ -2604,6 +2604,8 @@ query getPurchaseOrdersByIds {
   ) {
     id
     id_number
+    authorized
+    voided
     total
     due
     discount
