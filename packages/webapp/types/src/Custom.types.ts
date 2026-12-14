@@ -1,4 +1,5 @@
 import {
+  AgencyGraphQL,
   EmployeeGraphQL,
   ItemGraphQL,
   LotGraphQL,
@@ -10,6 +11,7 @@ import {
   PurchaseOrderDetailsGraphQL,
   PurchaseOrderGraphQL,
   ShipmentGraphQL,
+  StockGraphQL,
   SuggestedPriceGraphQL,
   WebAppRowGraphQL,
 } from "./GraphQL.types";
@@ -223,6 +225,34 @@ export type BookingWriteMovement = {
   updated_at: string;
 };
 
+/** Stock REST (tabla `stocks`, PK entity+item+agency). GraphQL anida un recorte. */
+export type StockWriteResponse = Pick<
+  StockGraphQL,
+  "available" | "incoming" | "outgoing"
+> & {
+  entity_id: number;
+  item_id: number;
+  agency_id: number;
+  reorder_point: number | string | null;
+  economic_order_quantity: number | string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/**
+ * POST /settings/agencies.json. Mismos campos que AgencyGraphQL; REST usa
+ * `city_name` y `virtual_type` entero (no el alias GraphQL `city` / string).
+ */
+export type AgencyWriteResponse = Omit<AgencyGraphQL, "city" | "virtual_type"> & {
+  city_name: string | null;
+  virtual_type: number | null;
+  agency_type: string | null;
+  city_id: number | null;
+  district_id: number | null;
+  neighborhood_id: number | null;
+  cost_center_id: number | null;
+};
+
 /** Campos del envío devuelto por las mutaciones REST de bookings. */
 export type BookingWriteResponse = Pick<
   ShipmentGraphQL,
@@ -242,6 +272,7 @@ export type BookingWriteResponse = Pick<
   movements_count: number;
   lock_version: number;
   movements: BookingWriteMovement[];
+  stocks: StockWriteResponse[];
 };
 
 export type ConsolidatePurchaseOrderAttributes = {

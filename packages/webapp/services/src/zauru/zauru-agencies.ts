@@ -2,7 +2,11 @@ import type { Session } from "@remix-run/node";
 import { handlePossibleAxiosErrors } from "@zauru-sdk/common";
 import { httpGraphQLAPI } from "./httpGraphQL.js";
 import { getAgenciesStringQuery } from "@zauru-sdk/graphql";
-import type { AgencyGraphQL, AxiosUtilsResponse } from "@zauru-sdk/types";
+import type {
+  AgencyGraphQL,
+  AgencyWriteResponse,
+  AxiosUtilsResponse,
+} from "@zauru-sdk/types";
 import { getGraphQLAPIHeaders } from "../common.js";
 import { httpZauru } from "./httpZauru.js";
 
@@ -53,9 +57,9 @@ export const createAgency = async (
     address_line_1?: string;
     city_name?: string;
   }
-): Promise<AxiosUtilsResponse<AgencyGraphQL>> => {
+): Promise<AxiosUtilsResponse<AgencyWriteResponse>> => {
   return handlePossibleAxiosErrors(async () => {
-    const response = await httpZauru.post<AgencyGraphQL>(
+    const response = await httpZauru.post<AgencyWriteResponse>(
       `/settings/agencies.json`,
       {
         agency: {
