@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.43.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.42.0...@zauru-sdk/services@6.43.0) (2026-12-14)
+
+
+### Features
+
+* permitir categoría y notas al crear agencias ([55eef28](https://github.com/intuitiva/zauru-typescript-sdk/commit/55eef2886b0f1e0c4c115c4034b0be890fad7e12))
+
+
+
+
+
 # [6.42.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.41.0...@zauru-sdk/services@6.42.0) (2026-12-14)
 
 
