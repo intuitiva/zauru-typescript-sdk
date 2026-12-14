@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.44.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.43.0...@zauru-sdk/services@6.44.0) (2026-12-14)
+
+
+### Features
+
+* aceptar tagging_shipments al crear reservas ([b0bf1a4](https://github.com/intuitiva/zauru-typescript-sdk/commit/b0bf1a49fba834a34d86faff45077d59a643847d))
+
+
+
+
+
 # [6.43.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.42.0...@zauru-sdk/services@6.43.0) (2026-12-14)
 
 
