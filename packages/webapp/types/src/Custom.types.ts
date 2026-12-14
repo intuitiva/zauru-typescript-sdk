@@ -13,6 +13,7 @@ import {
   ShipmentGraphQL,
   StockGraphQL,
   SuggestedPriceGraphQL,
+  TaggingShipmentGraphQL,
   WebAppRowGraphQL,
 } from "./GraphQL.types";
 
@@ -206,6 +207,7 @@ export type RejectionPercentageLayers = {
 
 export type ExtendedInsertBookingBody = {
   movements: Partial<MovementGraphQL>[];
+  tagging_shipments?: TaggingShipmentGraphQL[];
 };
 
 export type InsertBookingBody = Omit<Partial<ShipmentGraphQL>, "movements"> &
