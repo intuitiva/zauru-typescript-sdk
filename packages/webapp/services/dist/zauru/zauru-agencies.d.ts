@@ -24,4 +24,6 @@ export declare const createAgency: (headers: any, body: {
     phone?: string;
     address_line_1?: string;
     city_name?: string;
+    notes?: string;
+    agency_category_id?: number;
 }) => Promise<AxiosUtilsResponse<AgencyWriteResponse>>;

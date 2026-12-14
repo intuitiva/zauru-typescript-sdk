@@ -40,6 +40,8 @@ export const createAgency = async (headers, body) => {
                 phone: body.phone,
                 address_line_1: body.address_line_1,
                 city_name: body.city_name,
+                notes: body.notes,
+                agency_category_id: body.agency_category_id,
             },
         }, { headers });
         return response.data;
