@@ -2676,6 +2676,16 @@ query getDischargeMethods {
 `;
 
 /** Un descargo por su referencia, para detectar duplicados antes de crear. */
+export const getDischargesByReceiptsQuery = `
+query GetDischargesByReceipts($receipts: [String!]!) {
+  discharges(where: { receipt: { _in: $receipts }, voided: { _eq: false } }) {
+    id
+    receipt
+    reference
+  }
+}
+`;
+
 export const getDischargesByReferenceStringQuery = (reference: string) => `
 query getDischargesByReference {
   discharges(

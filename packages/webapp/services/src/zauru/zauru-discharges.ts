@@ -16,6 +16,7 @@ import {
   getDischargeDetailsByPurchaseOrderIdsStringQuery,
   getDischargeMethodsStringQuery,
   getDischargesByReferenceStringQuery,
+  getDischargesByReceiptsQuery,
 } from "@zauru-sdk/graphql";
 import { httpGraphQLAPI } from "./httpGraphQL.js";
 import { httpZauru } from "./httpZauru.js";
@@ -359,5 +360,32 @@ export const getDischargeByReferenceWithGraphQLHeaders = (
       );
     }
     return response.data?.data?.discharges?.[0] ?? null;
+  });
+};
+
+
+/** Non-void discharges with the requested cheque receipts in the selected entity. */
+export const getDischargesByReceiptsWithGraphQLHeaders = (
+  graphqlHeaders: Record<string, string>,
+  receipts: readonly string[],
+): Promise<AxiosUtilsResponse<{ id: number; receipt: string; reference: string | null }[]>> => {
+  return handlePossibleAxiosErrors(async () => {
+    const uniqueReceipts = [...new Set(receipts.map((receipt) => receipt.trim()).filter(Boolean))];
+    const discharges: { id: number; receipt: string; reference: string | null }[] = [];
+    for (let index = 0; index < uniqueReceipts.length; index += 200) {
+      const response = await httpGraphQLAPI.post<{
+        data?: { discharges?: typeof discharges };
+        errors?: { message: string }[];
+      }>("", {
+        query: getDischargesByReceiptsQuery,
+        variables: { receipts: uniqueReceipts.slice(index, index + 200) },
+      }, { headers: graphqlHeaders });
+      if (response.data.errors?.length || !response.data.data?.discharges) {
+        throw new Error(response.data.errors?.map((error) => error.message).join("; ") ||
+          "No se pudo consultar los folios de egreso");
+      }
+      discharges.push(...response.data.data.discharges);
+    }
+    return discharges;
   });
 };
