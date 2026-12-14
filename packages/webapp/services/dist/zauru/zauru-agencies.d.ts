@@ -1,5 +1,5 @@
 import type { Session } from "@remix-run/node";
-import type { AgencyGraphQL, AxiosUtilsResponse } from "@zauru-sdk/types";
+import type { AgencyGraphQL, AgencyWriteResponse, AxiosUtilsResponse } from "@zauru-sdk/types";
 /**
  * getAgencies
  * @param headers
@@ -24,4 +24,4 @@ export declare const createAgency: (headers: any, body: {
     phone?: string;
     address_line_1?: string;
     city_name?: string;
-}) => Promise<AxiosUtilsResponse<AgencyGraphQL>>;
+}) => Promise<AxiosUtilsResponse<AgencyWriteResponse>>;
