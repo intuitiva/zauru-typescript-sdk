@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.55.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.54.1...@zauru-sdk/types@6.55.0) (2026-12-15)
+
+
+### Features
+
+* configurar agencias y validar stock de reservas ([23d61ca](https://github.com/intuitiva/zauru-typescript-sdk/commit/23d61caca3236ebbab3edf76491fcf67abbb6653))
+
+
+
+
+
 ## [6.54.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.54.0...@zauru-sdk/types@6.54.1) (2026-12-14)
 
 
