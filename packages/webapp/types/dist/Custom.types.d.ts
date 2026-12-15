@@ -160,6 +160,8 @@ export type RejectionPercentageLayers = {
 export type ExtendedInsertBookingBody = {
     movements: Partial<MovementGraphQL>[];
     tagging_shipments?: TaggingShipmentGraphQL[];
+    /** Reject the reservation if its origin lacks available stock, including virtual agencies. */
+    require_available_stock?: boolean;
 };
 export type InsertBookingBody = Omit<Partial<ShipmentGraphQL>, "movements"> & ExtendedInsertBookingBody;
 export type BookingWriteMovement = {
@@ -214,6 +216,11 @@ export type BookingWriteResponse = Pick<ShipmentGraphQL, "id" | "zid" | "needs_t
     lock_version: number;
     movements: BookingWriteMovement[];
     stocks: StockWriteResponse[];
+    tagging_shipments?: (TaggingShipmentGraphQL & {
+        entity_id: number;
+        created_at: string;
+        updated_at: string;
+    })[];
 };
 export type ConsolidatePurchaseOrderAttributes = {
     [index: number]: {

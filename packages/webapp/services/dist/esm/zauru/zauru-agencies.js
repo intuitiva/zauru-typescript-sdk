@@ -36,6 +36,8 @@ export const createAgency = async (headers, body) => {
                 active: body.active ?? true,
                 warehouse: body.warehouse ?? false,
                 point_of_sale: body.point_of_sale ?? false,
+                ecommerce: body.ecommerce,
+                quote: body.quote,
                 contact: body.contact,
                 phone: body.phone,
                 address_line_1: body.address_line_1,

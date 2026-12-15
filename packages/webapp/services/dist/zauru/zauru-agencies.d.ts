@@ -20,6 +20,8 @@ export declare const createAgency: (headers: any, body: {
     active?: boolean;
     warehouse?: boolean;
     point_of_sale?: boolean;
+    ecommerce?: boolean;
+    quote?: boolean;
     contact?: string;
     phone?: string;
     address_line_1?: string;
