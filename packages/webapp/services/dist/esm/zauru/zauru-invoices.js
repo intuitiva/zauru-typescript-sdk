@@ -3,6 +3,57 @@ import { getGraphQLAPIHeaders } from "../common.js";
 import { httpGraphQLAPI } from "./httpGraphQL.js";
 import { getInvoicesByAgencyIdStringQuery, getInvoicesStringQuery, } from "@zauru-sdk/graphql";
 import { httpZauru } from "./httpZauru.js";
+function uploadFileName(value, fallback) {
+    return typeof value?.name === "string"
+        ? value.name
+        : fallback;
+}
+/** unpaid_invoices#create responde 404 a multipart; la foto no se guarda en
+ *  sales#shallow_update (línea comentada). POS sí sube invoice_image y order_pdf. */
+async function attachInvoiceUploads(headers, invoiceId, files, createdAt) {
+    const image = files.invoice_image;
+    const pdf = files.order_pdf;
+    if (!image && !pdf)
+        return;
+    const form = new FormData();
+    if (image) {
+        form.append("invoice[invoice_image]", image, uploadFileName(image, "invoice.png"));
+    }
+    if (pdf) {
+        form.append("invoice[order_pdf]", pdf, uploadFileName(pdf, "invoice.pdf"));
+    }
+    const path = image
+        ? `/pos/invoices/${invoiceId}/shallow_update.json?format=json`
+        : `/sales/unpaid_invoices/${invoiceId}/shallow_update.json?format=json`;
+    if (image) {
+        if (!createdAt) {
+            throw new Error(`Factura ${invoiceId}: falta created_at para adjuntar la foto (POS shallow_update).`);
+        }
+        form.append("invoice[created_at]", createdAt);
+    }
+    const url = `${httpZauru.defaults.baseURL}${path}`;
+    const response = await fetch(url, {
+        method: "PATCH",
+        headers: {
+            "X-User-Email": headers?.["X-User-Email"],
+            "X-User-Token": headers?.["X-User-Token"],
+            Accept: "application/json",
+        },
+        body: form,
+    });
+    const text = await response.text();
+    if (!response.ok) {
+        throw new Error(`Factura creada (id ${invoiceId}) pero falló adjuntar archivos: HTTP ${response.status} ${response.statusText} - URL: ${url} - ${text}`);
+    }
+    if (!text)
+        return;
+    try {
+        return JSON.parse(text);
+    }
+    catch {
+        return;
+    }
+}
 /**
  * getInvoices
  * Paginated GraphQL read. Pass `lastId` from the previous page's last `id`.
@@ -71,9 +122,20 @@ export async function createInvoice(headers, body, sujetaAImpuestos = true) {
             delete sendBody.invoice_details;
         if (sendBody.tagging_invoices)
             delete sendBody.tagging_invoices;
+        const invoiceImage = sendBody.invoice_image;
+        const orderPdf = sendBody.order_pdf;
+        if (invoiceImage)
+            delete sendBody.invoice_image;
+        if (orderPdf)
+            delete sendBody.order_pdf;
         const request = zauruRequestBody({ invoice: sendBody }, headers);
         const response = await httpZauru.post(`/sales/unpaid_invoices.json`, request.data, { headers: request.headers });
-        return response.data;
+        const created = response.data;
+        if ((invoiceImage || orderPdf) && created?.id) {
+            const attached = await attachInvoiceUploads(request.headers ?? headers, created.id, { invoice_image: invoiceImage, order_pdf: orderPdf }, created.created_at);
+            return attached ? { ...created, ...attached } : created;
+        }
+        return created;
     });
 }
 function unpaidInvoiceWriteBody(body) {
@@ -123,9 +185,28 @@ export async function shallowUpdateInvoice(headers, body) {
         delete sendBody.tagging_invoices;
         delete sendBody.deleted_invoice_details;
         delete sendBody.__rvfInternalFormId;
-        const request = zauruRequestBody({ invoice: sendBody }, headers);
-        const response = await httpZauru.patch(`/sales/unpaid_invoices/${id}/shallow_update.json`, request.data, { headers: request.headers });
-        return response.data;
+        const invoiceImage = sendBody.invoice_image;
+        const orderPdf = sendBody.order_pdf;
+        const createdAt = sendBody.created_at;
+        delete sendBody.invoice_image;
+        delete sendBody.order_pdf;
+        delete sendBody.created_at;
+        let updated;
+        const hasJsonFields = Object.keys(sendBody).length > 0;
+        if (hasJsonFields) {
+            const request = zauruRequestBody({ invoice: sendBody }, headers);
+            const response = await httpZauru.patch(`/sales/unpaid_invoices/${id}/shallow_update.json`, request.data, { headers: request.headers });
+            updated = response.data;
+        }
+        if (invoiceImage || orderPdf) {
+            const attached = await attachInvoiceUploads(headers, id, { invoice_image: invoiceImage, order_pdf: orderPdf }, createdAt);
+            if (attached)
+                return attached;
+        }
+        if (!updated) {
+            throw new Error("No hay campos para actualizar en shallowUpdateInvoice");
+        }
+        return updated;
     });
 }
 /**
