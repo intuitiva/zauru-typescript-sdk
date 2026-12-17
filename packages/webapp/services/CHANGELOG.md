@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.47.2](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.47.1...@zauru-sdk/services@6.47.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* adjuntar booking_image por deliveries tras crear en JSON ([4691bdc](https://github.com/intuitiva/zauru-typescript-sdk/commit/4691bdc2c675ceb56d3e61a6073260d123cb122c))
+
+
+
+
+
 ## [6.47.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.47.0...@zauru-sdk/services@6.47.1) (2026-12-17)
 
 
