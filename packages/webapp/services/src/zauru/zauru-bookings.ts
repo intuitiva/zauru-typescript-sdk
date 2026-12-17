@@ -34,6 +34,9 @@ export function insertBookings(
 
     delete sendBody.shipment.movements;
     delete sendBody.shipment.tagging_shipments;
+    delete sendBody.shipment.id;
+    delete sendBody.shipment.zid;
+    delete sendBody.temp_invoice_id;
     if (body.tagging_shipments?.length) {
       sendBody.shipment.tag_ids = [
         "",
