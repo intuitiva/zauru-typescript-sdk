@@ -645,11 +645,17 @@ const priceToText = (value) => {
 };
 exports.priceToText = priceToText;
 function isBinaryUpload(value) {
+    if (value == null || typeof value !== "object")
+        return false;
     if (typeof File !== "undefined" && value instanceof File)
         return true;
     if (typeof Blob !== "undefined" && value instanceof Blob)
         return true;
-    return false;
+    const candidate = value;
+    return (typeof candidate.name === "string" &&
+        candidate.name.length > 0 &&
+        typeof candidate.size === "number" &&
+        typeof candidate.arrayBuffer === "function");
 }
 function objectHasBinaryUpload(value) {
     if (isBinaryUpload(value))
@@ -687,6 +693,9 @@ function convertToFormData(obj) {
             else if (typeof Blob !== "undefined" && data instanceof Blob) {
                 formData.append(root, data, "upload");
             }
+            else if (isBinaryUpload(data)) {
+                formData.append(root, data, data.name);
+            }
             else {
                 formData.append(root, data);
             }
@@ -697,13 +706,18 @@ function convertToFormData(obj) {
 }
 /** JSON body, or multipart when the payload contains File/Blob uploads. */
 function zauruRequestBody(payload, headers) {
-    const nextHeaders = { ...(headers ?? {}) };
     if (!objectHasBinaryUpload(payload)) {
-        return { data: payload, headers: nextHeaders };
+        return { data: payload, headers };
     }
+    const nextHeaders = { ...(headers ?? {}) };
     delete nextHeaders["Content-Type"];
     delete nextHeaders["Content-type"];
     delete nextHeaders["content-type"];
+    if (headers && typeof headers === "object") {
+        delete headers["Content-Type"];
+        delete headers["Content-type"];
+        delete headers["content-type"];
+    }
     return { data: convertToFormData(payload), headers: nextHeaders };
 }
 exports.ZAURU_REGEX = {
