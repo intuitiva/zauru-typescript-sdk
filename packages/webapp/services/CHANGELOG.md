@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.47.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.46.0...@zauru-sdk/services@6.47.0) (2026-12-17)
+
+
+### Features
+
+* adjuntar imagen y PDF en envíos y facturas ([a001818](https://github.com/intuitiva/zauru-typescript-sdk/commit/a001818830efa0245f22e889990a8a9a0bb33567))
+
+
+
+
+
 # [6.46.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.45.1...@zauru-sdk/services@6.46.0) (2026-12-15)
 
 
