@@ -1,4 +1,8 @@
-import { arrayToObject, handlePossibleAxiosErrors } from "@zauru-sdk/common";
+import {
+  arrayToObject,
+  handlePossibleAxiosErrors,
+  zauruRequestBody,
+} from "@zauru-sdk/common";
 import {
   AxiosUtilsResponse,
   BookingWriteResponse,
@@ -41,12 +45,54 @@ export function insertBookings(
       sendBody[`temp_purchase_order_id`] = `${temp_purchase_order_id}`;
     }
 
+    const request = zauruRequestBody(sendBody, headers);
     const response = await httpZauru.post<BookingWriteResponse>(
       `/inventories/bookings.json`,
-      sendBody,
+      request.data,
       {
-        headers,
+        headers: request.headers,
       }
+    );
+
+    return response.data;
+  });
+}
+
+/**
+ * updateBooking
+ * PUT /inventories/bookings/:id.json — includes booking_image when present.
+ */
+export function updateBooking(
+  headers: any,
+  body: Partial<InsertBookingBody> & { id: number | string },
+): Promise<AxiosUtilsResponse<BookingWriteResponse>> {
+  return handlePossibleAxiosErrors(async () => {
+    const { id, ...rest } = body;
+    const sendBody: any = {
+      shipment: {
+        ...rest,
+        ...(rest.movements
+          ? { movements_attributes: arrayToObject(rest.movements) }
+          : {}),
+      },
+    };
+
+    delete sendBody.shipment.movements;
+    delete sendBody.shipment.tagging_shipments;
+    if (rest.tagging_shipments?.length) {
+      sendBody.shipment.tag_ids = [
+        "",
+        ...rest.tagging_shipments.map((x) => `${x.tag_id}`),
+      ];
+    }
+
+    const request = zauruRequestBody(sendBody, headers);
+    const response = await httpZauru.put<BookingWriteResponse>(
+      `/inventories/bookings/${id}.json`,
+      request.data,
+      {
+        headers: request.headers,
+      },
     );
 
     return response.data;

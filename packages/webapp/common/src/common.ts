@@ -777,11 +777,28 @@ export const priceToText = (value: number | string): string => {
     ?.replace(/\d(?=(\d{3})+\.)/g, "$&,");
 };
 
+function isBinaryUpload(value: unknown): boolean {
+  if (typeof File !== "undefined" && value instanceof File) return true;
+  if (typeof Blob !== "undefined" && value instanceof Blob) return true;
+  return false;
+}
+
+export function objectHasBinaryUpload(value: unknown): boolean {
+  if (isBinaryUpload(value)) return true;
+  if (Array.isArray(value)) return value.some(objectHasBinaryUpload);
+  if (value && typeof value === "object") {
+    return Object.values(value as Record<string, unknown>).some(
+      objectHasBinaryUpload,
+    );
+  }
+  return false;
+}
+
 export function convertToFormData(obj: any) {
   const formData = new FormData();
 
   function appendFormData(data: any, root = "") {
-    if (data && typeof data === "object" && !(data instanceof File)) {
+    if (data && typeof data === "object" && !isBinaryUpload(data)) {
       for (const key in data) {
         if (data.hasOwnProperty(key)) {
           if (root === "") {
@@ -796,8 +813,10 @@ export function convertToFormData(obj: any) {
         }
       }
     } else {
-      if (data instanceof File) {
+      if (typeof File !== "undefined" && data instanceof File) {
         formData.append(root, data, data.name);
+      } else if (typeof Blob !== "undefined" && data instanceof Blob) {
+        formData.append(root, data, "upload");
       } else {
         formData.append(root, data);
       }
@@ -806,6 +825,21 @@ export function convertToFormData(obj: any) {
 
   appendFormData(obj);
   return formData;
+}
+
+/** JSON body, or multipart when the payload contains File/Blob uploads. */
+export function zauruRequestBody(
+  payload: unknown,
+  headers?: any,
+): { data: unknown; headers: any } {
+  const nextHeaders = { ...(headers ?? {}) };
+  if (!objectHasBinaryUpload(payload)) {
+    return { data: payload, headers: nextHeaders };
+  }
+  delete nextHeaders["Content-Type"];
+  delete nextHeaders["Content-type"];
+  delete nextHeaders["content-type"];
+  return { data: convertToFormData(payload), headers: nextHeaders };
 }
 
 export const ZAURU_REGEX = {
