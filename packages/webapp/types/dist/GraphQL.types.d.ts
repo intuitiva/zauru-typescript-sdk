@@ -90,6 +90,7 @@ export type ShipmentGraphQL = {
     returned_at: string;
     returner_id: number;
     memo: string;
+    booking_image?: string | File;
     movements: MovementGraphQL[];
     purchase_orders_by_shipment_reference: PurchaseOrderGraphQL[];
 };
@@ -406,6 +407,8 @@ export type InvoiceGraphQL = {
     needs_delivery: boolean;
     taxable: boolean;
     voided: boolean;
+    invoice_image?: string | File;
+    order_pdf?: string | File;
     invoice_details: InvoiceDetailsGraphQL[];
     payee: PayeeGraphQL;
     submission_invoices: SubmissionInvoicesGraphQL[];

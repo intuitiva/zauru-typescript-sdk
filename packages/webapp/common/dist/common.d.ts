@@ -153,7 +153,13 @@ export declare const arrayToObject: (arr?: Array<any>, options?: {
     [key: string]: any;
 };
 export declare const priceToText: (value: number | string) => string;
+export declare function objectHasBinaryUpload(value: unknown): boolean;
 export declare function convertToFormData(obj: any): FormData;
+/** JSON body, or multipart when the payload contains File/Blob uploads. */
+export declare function zauruRequestBody(payload: unknown, headers?: any): {
+    data: unknown;
+    headers: any;
+};
 export declare const ZAURU_REGEX: {
     porcentaje: RegExp;
 };

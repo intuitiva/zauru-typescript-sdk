@@ -22,6 +22,20 @@ export declare function getInvoicesByAgencyId(session: Session, id: string | nul
  */
 export declare function createInvoice(headers: any, body: Partial<InvoiceGraphQL>, sujetaAImpuestos?: boolean): Promise<AxiosUtilsResponse<InvoiceGraphQL>>;
 /**
+ * updateInvoice
+ * PUT /sales/unpaid_invoices/:id.json — includes invoice_image and order_pdf.
+ */
+export declare function updateInvoice(headers: any, body: Partial<InvoiceGraphQL> & {
+    id: number | string;
+}): Promise<AxiosUtilsResponse<InvoiceGraphQL>>;
+/**
+ * shallowUpdateInvoice
+ * PATCH /sales/unpaid_invoices/:id/shallow_update.json
+ */
+export declare function shallowUpdateInvoice(headers: any, body: Partial<InvoiceGraphQL> & {
+    id: number | string;
+}): Promise<AxiosUtilsResponse<InvoiceGraphQL>>;
+/**
  * createInvoiceOrder
  * @param headers
  * @param body

@@ -3,6 +3,13 @@ import { Session } from "@remix-run/node";
 /** Crea una reserva en Baculo y devuelve el envío con sus movimientos. */
 export declare function insertBookings(headers: any, body: Partial<InsertBookingBody>, temp_purchase_order_id?: string): Promise<AxiosUtilsResponse<BookingWriteResponse>>;
 /**
+ * updateBooking
+ * PUT /inventories/bookings/:id.json — includes booking_image when present.
+ */
+export declare function updateBooking(headers: any, body: Partial<InsertBookingBody> & {
+    id: number | string;
+}): Promise<AxiosUtilsResponse<BookingWriteResponse>>;
+/**
  * getDeliveryByBooking
  * @param headers
  * @param shipment_id

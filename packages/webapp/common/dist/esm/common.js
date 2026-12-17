@@ -14,7 +14,9 @@ exports.extractIdFromForm = extractIdFromForm;
 exports.formatDateToUTC = formatDateToUTC;
 exports.incrementString = incrementString;
 exports.getParsedIdFromString = getParsedIdFromString;
+exports.objectHasBinaryUpload = objectHasBinaryUpload;
 exports.convertToFormData = convertToFormData;
+exports.zauruRequestBody = zauruRequestBody;
 exports.reduceAdd = reduceAdd;
 exports.capitalLetter = capitalLetter;
 exports.setSwallowedHttpErrorReporter = setSwallowedHttpErrorReporter;
@@ -642,10 +644,27 @@ const priceToText = (value) => {
         ?.replace(/\d(?=(\d{3})+\.)/g, "$&,");
 };
 exports.priceToText = priceToText;
+function isBinaryUpload(value) {
+    if (typeof File !== "undefined" && value instanceof File)
+        return true;
+    if (typeof Blob !== "undefined" && value instanceof Blob)
+        return true;
+    return false;
+}
+function objectHasBinaryUpload(value) {
+    if (isBinaryUpload(value))
+        return true;
+    if (Array.isArray(value))
+        return value.some(objectHasBinaryUpload);
+    if (value && typeof value === "object") {
+        return Object.values(value).some(objectHasBinaryUpload);
+    }
+    return false;
+}
 function convertToFormData(obj) {
     const formData = new FormData();
     function appendFormData(data, root = "") {
-        if (data && typeof data === "object" && !(data instanceof File)) {
+        if (data && typeof data === "object" && !isBinaryUpload(data)) {
             for (const key in data) {
                 if (data.hasOwnProperty(key)) {
                     if (root === "") {
@@ -662,8 +681,11 @@ function convertToFormData(obj) {
             }
         }
         else {
-            if (data instanceof File) {
+            if (typeof File !== "undefined" && data instanceof File) {
                 formData.append(root, data, data.name);
+            }
+            else if (typeof Blob !== "undefined" && data instanceof Blob) {
+                formData.append(root, data, "upload");
             }
             else {
                 formData.append(root, data);
@@ -672,6 +694,17 @@ function convertToFormData(obj) {
     }
     appendFormData(obj);
     return formData;
+}
+/** JSON body, or multipart when the payload contains File/Blob uploads. */
+function zauruRequestBody(payload, headers) {
+    const nextHeaders = { ...(headers ?? {}) };
+    if (!objectHasBinaryUpload(payload)) {
+        return { data: payload, headers: nextHeaders };
+    }
+    delete nextHeaders["Content-Type"];
+    delete nextHeaders["Content-type"];
+    delete nextHeaders["content-type"];
+    return { data: convertToFormData(payload), headers: nextHeaders };
 }
 exports.ZAURU_REGEX = {
     porcentaje: /^\d{1,2}(\.\d{1,2})?$/,
