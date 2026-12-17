@@ -26,11 +26,41 @@ export function insertBookings(headers, body, temp_purchase_order_id) {
         if (temp_purchase_order_id) {
             sendBody[`temp_purchase_order_id`] = `${temp_purchase_order_id}`;
         }
+        // Baculo bookings#create responde 404 a multipart (UnknownFormat). Crear
+        // en JSON y adjuntar booking_image en un PUT posterior.
+        const bookingImage = sendBody.shipment.booking_image;
+        if (bookingImage) {
+            delete sendBody.shipment.booking_image;
+        }
         const request = zauruRequestBody(sendBody, headers);
         const response = await httpZauru.post(`/inventories/bookings.json`, request.data, {
             headers: request.headers,
         });
-        return response.data;
+        const created = response.data;
+        if (bookingImage && created?.id) {
+            const fileName = typeof bookingImage.name === "string"
+                ? bookingImage.name
+                : "booking.png";
+            const form = new FormData();
+            form.append("shipment[booking_image]", bookingImage, fileName);
+            // deliveries#update sube a Cloudinary sin multipart en bookings#create
+            // (ese endpoint responde 404 UnknownFormat).
+            const url = `${httpZauru.defaults.baseURL}/inventories/deliveries/${created.id}.json?format=json`;
+            const attachRes = await fetch(url, {
+                method: "PUT",
+                headers: {
+                    "X-User-Email": request.headers?.["X-User-Email"],
+                    "X-User-Token": request.headers?.["X-User-Token"],
+                    Accept: "application/json",
+                },
+                body: form,
+            });
+            const text = await attachRes.text();
+            if (!attachRes.ok) {
+                throw new Error(`Consigna creada (id ${created.id}) pero falló adjuntar foto: HTTP ${attachRes.status} ${attachRes.statusText} - URL: ${url} - ${text}`);
+            }
+        }
+        return created;
     });
 }
 /**
