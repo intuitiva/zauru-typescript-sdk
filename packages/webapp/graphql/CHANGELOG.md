@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.28.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/graphql@6.27.1...@zauru-sdk/graphql@6.28.0) (2026-12-22)
+
+
+### Features
+
+* imprimir órdenes de compra de la entidad seleccionada y listar sus plantillas ([1150a9a](https://github.com/intuitiva/zauru-typescript-sdk/commit/1150a9a6acb639431bad55aaf3ca22c6b50aa19e))
+
+
+
+
+
 ## [6.27.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/graphql@6.27.0...@zauru-sdk/graphql@6.27.1) (2026-12-14)
 
 

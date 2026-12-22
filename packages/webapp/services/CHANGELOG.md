@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.49.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.48.0...@zauru-sdk/services@6.49.0) (2026-12-22)
+
+
+### Features
+
+* imprimir órdenes de compra de la entidad seleccionada y listar sus plantillas ([1150a9a](https://github.com/intuitiva/zauru-typescript-sdk/commit/1150a9a6acb639431bad55aaf3ca22c6b50aa19e))
+
+
+
+
+
 # [6.48.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.47.3...@zauru-sdk/services@6.48.0) (2026-12-22)
 
 
