@@ -541,3 +541,44 @@ export const getPurchaseOrdersByConsolidateIds = (session, consolidateIds) => {
         return collected;
     });
 };
+const printSelectionIds = (ids) => [
+    ...new Set(ids.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0)),
+];
+/**
+ * POST /purchases/purchase_orders/gen_print_selected.json
+ * Impresión masiva de las órdenes indicadas, en orden. Pueden ser de varias
+ * entidades; no depende de la entidad seleccionada del usuario.
+ */
+export const generatePurchaseOrdersPDFByIds = (headers, body) => {
+    return handlePossibleAxiosErrors(async () => {
+        const response = await httpZauru.post("/purchases/purchase_orders/gen_print_selected.json", {
+            ids: printSelectionIds(body.ids),
+            print_template: body.print_template,
+        }, { headers });
+        return response.data;
+    });
+};
+/** GET /purchases/purchase_orders/check_print_all.json */
+export const getPurchaseOrdersPDFResult = (headers, params) => {
+    return handlePossibleAxiosErrors(async () => {
+        const response = await httpZauru.get("/purchases/purchase_orders/check_print_all.json", { headers, params });
+        return response.data;
+    });
+};
+/**
+ * GET /purchases/purchase_orders/download_pdf_selected
+ * PDF de pocas órdenes (máx. 50), generado en la misma petición.
+ */
+export const downloadPurchaseOrdersPDF = (headers, body) => {
+    return handlePossibleAxiosErrors(async () => {
+        const response = await httpZauru.get("/purchases/purchase_orders/download_pdf_selected", {
+            headers,
+            params: {
+                ids: printSelectionIds(body.ids),
+                print_template: body.print_template,
+            },
+            responseType: "arraybuffer",
+        });
+        return response.data;
+    });
+};

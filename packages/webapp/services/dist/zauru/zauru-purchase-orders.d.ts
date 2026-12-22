@@ -1,5 +1,5 @@
 import type { Session } from "@remix-run/node";
-import { AxiosUtilsResponse, BasketSchema, DataTablesFilterBody, HTMLPurchasesListSchema, NewPurchaseOrderResponse, PurchaseOrderDetailsGraphQL, PurchaseOrderGraphQL, PurchasesListResponseSchema, TaggingPurchaseOrderGraphQL, UpdatePurchaseOrderBody } from "@zauru-sdk/types";
+import { AxiosUtilsResponse, BasketSchema, DataTablesFilterBody, GeneratedPurchaseOrdersPDFResult, GenerateSelectedPurchaseOrdersPDFBody, HTMLPurchasesListSchema, NewPurchaseOrderResponse, PDFResult, PurchaseOrderDetailsGraphQL, PurchaseOrderGraphQL, PurchasesListResponseSchema, TaggingPurchaseOrderGraphQL, UpdatePurchaseOrderBody } from "@zauru-sdk/types";
 /**
  * markAsReceivePurchaseOrder
  * Esta función sólo se utiliza cuando se van a marcar como recibida toda la órden de compra, se recibe todo lo que se envío
@@ -218,3 +218,19 @@ export declare const getPurchasesOrderByIdNumber: (session: Session, id_number: 
  * La entidad es la de `session`; para otra entidad usar `withSelectedEntity`.
  */
 export declare const getPurchaseOrdersByConsolidateIds: (session: Session, consolidateIds: Array<number | string>) => Promise<AxiosUtilsResponse<PurchaseOrderGraphQL[]>>;
+/**
+ * POST /purchases/purchase_orders/gen_print_selected.json
+ * Impresión masiva de las órdenes indicadas, en orden. Pueden ser de varias
+ * entidades; no depende de la entidad seleccionada del usuario.
+ */
+export declare const generatePurchaseOrdersPDFByIds: (headers: any, body: GenerateSelectedPurchaseOrdersPDFBody) => Promise<AxiosUtilsResponse<GeneratedPurchaseOrdersPDFResult>>;
+/** GET /purchases/purchase_orders/check_print_all.json */
+export declare const getPurchaseOrdersPDFResult: (headers: any, params: {
+    zid: number | string;
+    entity_id: number | string;
+}) => Promise<AxiosUtilsResponse<PDFResult>>;
+/**
+ * GET /purchases/purchase_orders/download_pdf_selected
+ * PDF de pocas órdenes (máx. 50), generado en la misma petición.
+ */
+export declare const downloadPurchaseOrdersPDF: (headers: any, body: GenerateSelectedPurchaseOrdersPDFBody) => Promise<AxiosUtilsResponse<ArrayBuffer>>;
