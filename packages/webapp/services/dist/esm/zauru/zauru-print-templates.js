@@ -1,7 +1,7 @@
 import { handlePossibleAxiosErrors } from "@zauru-sdk/common";
 import { httpGraphQLAPI } from "./httpGraphQL.js";
 import { getGraphQLAPIHeaders } from "../common.js";
-import { getPrintTemplatesStringQuery } from "@zauru-sdk/graphql";
+import { getActivePrintTemplatesByOperationStringQuery, getPrintTemplatesStringQuery, } from "@zauru-sdk/graphql";
 import { httpZauru } from "./httpZauru.js";
 /**
  * getPayees
@@ -17,6 +17,19 @@ export async function getPrintTemplates(session) {
             headers,
         });
         return response.data?.data.print_templates;
+    });
+}
+/**
+ * Plantillas activas de una operación, de la entidad del token GraphQL
+ * (p. ej. el de `withSelectedEntity`).
+ */
+export async function getPrintTemplatesByOperationWithGraphQLHeaders(graphqlHeaders, operationId) {
+    return handlePossibleAxiosErrors(async () => {
+        const response = await httpGraphQLAPI.post("", { query: getActivePrintTemplatesByOperationStringQuery(operationId) }, { headers: graphqlHeaders });
+        if (response.data?.errors?.length) {
+            throw new Error(response.data.errors.map((error) => error.message).join(";"));
+        }
+        return response.data?.data?.print_templates ?? [];
     });
 }
 export const getPrintTemplate = async (headers, id) => {

@@ -211,6 +211,8 @@ export declare const getCasesStringQuery: (filters?: {
     includeSeller?: boolean;
 }) => string;
 export declare const getPrintTemplatesStringQuery = "\nquery getPrintTemplates {\n    print_templates {\n        id\n        name\n    }\n}\n";
+/** Plantillas activas de una operación de impresión. */
+export declare const getActivePrintTemplatesByOperationStringQuery: (operationId: number) => string;
 export declare const getProductionWorkOrderStringQuery: (config: {
     id: number | string;
     closed?: boolean;

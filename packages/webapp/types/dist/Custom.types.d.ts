@@ -632,10 +632,6 @@ export type GenerateSelectedPurchaseOrdersPDFBody = {
     ids: Array<number | string>;
     print_template: number | string;
 };
-export type GeneratedPurchaseOrdersPDFResult = GeneratedPDFResult & {
-    /** Entidad de la plantilla; se usa para consultar el avance. */
-    entity_id: number;
-};
 export type PrintTemplateRow = {
     id?: number;
     title?: string | null;

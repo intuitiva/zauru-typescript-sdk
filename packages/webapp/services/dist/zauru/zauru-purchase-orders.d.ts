@@ -1,5 +1,5 @@
 import type { Session } from "@remix-run/node";
-import { AxiosUtilsResponse, BasketSchema, DataTablesFilterBody, GeneratedPurchaseOrdersPDFResult, GenerateSelectedPurchaseOrdersPDFBody, HTMLPurchasesListSchema, NewPurchaseOrderResponse, PDFResult, PurchaseOrderDetailsGraphQL, PurchaseOrderGraphQL, PurchasesListResponseSchema, TaggingPurchaseOrderGraphQL, UpdatePurchaseOrderBody } from "@zauru-sdk/types";
+import { AxiosUtilsResponse, BasketSchema, DataTablesFilterBody, GeneratedPDFResult, GenerateSelectedPurchaseOrdersPDFBody, HTMLPurchasesListSchema, NewPurchaseOrderResponse, PDFResult, PurchaseOrderDetailsGraphQL, PurchaseOrderGraphQL, PurchasesListResponseSchema, TaggingPurchaseOrderGraphQL, UpdatePurchaseOrderBody } from "@zauru-sdk/types";
 /**
  * markAsReceivePurchaseOrder
  * Esta función sólo se utiliza cuando se van a marcar como recibida toda la órden de compra, se recibe todo lo que se envío
@@ -220,17 +220,14 @@ export declare const getPurchasesOrderByIdNumber: (session: Session, id_number: 
 export declare const getPurchaseOrdersByConsolidateIds: (session: Session, consolidateIds: Array<number | string>) => Promise<AxiosUtilsResponse<PurchaseOrderGraphQL[]>>;
 /**
  * POST /purchases/purchase_orders/gen_print_selected.json
- * Impresión masiva de las órdenes indicadas, en orden. Pueden ser de varias
- * entidades; no depende de la entidad seleccionada del usuario.
+ * Impresión masiva de las órdenes indicadas, en orden. Órdenes y plantilla son
+ * de la entidad seleccionada; para otra entidad usar `withSelectedEntity`.
  */
-export declare const generatePurchaseOrdersPDFByIds: (headers: any, body: GenerateSelectedPurchaseOrdersPDFBody) => Promise<AxiosUtilsResponse<GeneratedPurchaseOrdersPDFResult>>;
+export declare const generatePurchaseOrdersPDFByIds: (headers: any, body: GenerateSelectedPurchaseOrdersPDFBody) => Promise<AxiosUtilsResponse<GeneratedPDFResult>>;
 /** GET /purchases/purchase_orders/check_print_all.json */
-export declare const getPurchaseOrdersPDFResult: (headers: any, params: {
-    zid: number | string;
-    entity_id: number | string;
-}) => Promise<AxiosUtilsResponse<PDFResult>>;
+export declare const getPurchaseOrdersPDFResult: (headers: any, zid: number | string) => Promise<AxiosUtilsResponse<PDFResult>>;
 /**
- * GET /purchases/purchase_orders/download_pdf_selected
- * PDF de pocas órdenes (máx. 50), generado en la misma petición.
+ * GET /purchases/purchase_orders/:id/download_pdf
+ * PDF de una orden, generado en la misma petición.
  */
-export declare const downloadPurchaseOrdersPDF: (headers: any, body: GenerateSelectedPurchaseOrdersPDFBody) => Promise<AxiosUtilsResponse<ArrayBuffer>>;
+export declare const downloadPurchaseOrderPDF: (headers: any, id: number | string, printTemplate: number | string) => Promise<AxiosUtilsResponse<ArrayBuffer>>;
