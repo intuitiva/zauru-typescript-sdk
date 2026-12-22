@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.57.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.56.0...@zauru-sdk/types@6.57.0) (2026-12-22)
+
+
+### Features
+
+* imprimir en PDF órdenes de compra seleccionadas ([fb6d21d](https://github.com/intuitiva/zauru-typescript-sdk/commit/fb6d21d4bf672b4e812d64f3a7da04229a4fcaef))
+
+
+
+
+
 # [6.56.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.55.0...@zauru-sdk/types@6.56.0) (2026-12-17)
 
 
