@@ -11,7 +11,7 @@ import {
   AxiosUtilsResponse,
   BasketSchema,
   DataTablesFilterBody,
-  GeneratedPurchaseOrdersPDFResult,
+  GeneratedPDFResult,
   GenerateSelectedPurchaseOrdersPDFBody,
   HTMLPurchasesListSchema,
   NewPurchaseOrderResponse,
@@ -977,28 +977,26 @@ export const getPurchaseOrdersByConsolidateIds = (
   });
 };
 
-const printSelectionIds = (ids: Array<number | string>): number[] => [
-  ...new Set(
-    ids.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0),
-  ),
-];
-
 /**
  * POST /purchases/purchase_orders/gen_print_selected.json
- * Impresión masiva de las órdenes indicadas, en orden. Pueden ser de varias
- * entidades; no depende de la entidad seleccionada del usuario.
+ * Impresión masiva de las órdenes indicadas, en orden. Órdenes y plantilla son
+ * de la entidad seleccionada; para otra entidad usar `withSelectedEntity`.
  */
 export const generatePurchaseOrdersPDFByIds = (
   headers: any,
   body: GenerateSelectedPurchaseOrdersPDFBody,
-): Promise<AxiosUtilsResponse<GeneratedPurchaseOrdersPDFResult>> => {
+): Promise<AxiosUtilsResponse<GeneratedPDFResult>> => {
   return handlePossibleAxiosErrors(async () => {
-    const response = await httpZauru.post<GeneratedPurchaseOrdersPDFResult>(
+    const ids = [
+      ...new Set(
+        body.ids
+          .map((id) => Number(id))
+          .filter((id) => Number.isFinite(id) && id > 0),
+      ),
+    ];
+    const response = await httpZauru.post<GeneratedPDFResult>(
       "/purchases/purchase_orders/gen_print_selected.json",
-      {
-        ids: printSelectionIds(body.ids),
-        print_template: body.print_template,
-      },
+      { ids, print_template: body.print_template },
       { headers },
     );
     return response.data;
@@ -1008,34 +1006,32 @@ export const generatePurchaseOrdersPDFByIds = (
 /** GET /purchases/purchase_orders/check_print_all.json */
 export const getPurchaseOrdersPDFResult = (
   headers: any,
-  params: { zid: number | string; entity_id: number | string },
+  zid: number | string,
 ): Promise<AxiosUtilsResponse<PDFResult>> => {
   return handlePossibleAxiosErrors(async () => {
     const response = await httpZauru.get<PDFResult>(
       "/purchases/purchase_orders/check_print_all.json",
-      { headers, params },
+      { headers, params: { zid } },
     );
     return response.data;
   });
 };
 
 /**
- * GET /purchases/purchase_orders/download_pdf_selected
- * PDF de pocas órdenes (máx. 50), generado en la misma petición.
+ * GET /purchases/purchase_orders/:id/download_pdf
+ * PDF de una orden, generado en la misma petición.
  */
-export const downloadPurchaseOrdersPDF = (
+export const downloadPurchaseOrderPDF = (
   headers: any,
-  body: GenerateSelectedPurchaseOrdersPDFBody,
+  id: number | string,
+  printTemplate: number | string,
 ): Promise<AxiosUtilsResponse<ArrayBuffer>> => {
   return handlePossibleAxiosErrors(async () => {
     const response = await httpZauru.get<ArrayBuffer>(
-      "/purchases/purchase_orders/download_pdf_selected",
+      `/purchases/purchase_orders/${id}/download_pdf`,
       {
         headers,
-        params: {
-          ids: printSelectionIds(body.ids),
-          print_template: body.print_template,
-        },
+        params: { print_template: printTemplate },
         responseType: "arraybuffer",
       },
     );

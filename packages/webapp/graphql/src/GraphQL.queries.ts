@@ -2520,6 +2520,21 @@ query getPrintTemplates {
 }
 `;
 
+/** Plantillas activas de una operación de impresión. */
+export const getActivePrintTemplatesByOperationStringQuery = (
+  operationId: number,
+) => `
+query getActivePrintTemplatesByOperation {
+    print_templates(
+        where: { operation_id: { _eq: ${Number(operationId)} }, active: { _eq: true } }
+        order_by: { name: asc }
+    ) {
+        id
+        name
+    }
+}
+`;
+
 export const getProductionWorkOrderStringQuery = (config: {
   id: number | string;
   closed?: boolean;
