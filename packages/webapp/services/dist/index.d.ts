@@ -33,6 +33,7 @@ export * from "./zauru/zauru-payees.js";
 export * from "./zauru/zauru-authorization-update-discount-po.js";
 export * from "./zauru/zauru-payments.js";
 export * from "./zauru/zauru-payment-terms.js";
+export * from "./zauru/zauru-pieceworks.js";
 export * from "./zauru/zauru-payment-method.js";
 export * from "./zauru/zauru-price-lists.js";
 export * from "./zauru/zauru-print-templates.js";
