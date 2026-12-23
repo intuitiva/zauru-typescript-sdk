@@ -1575,3 +1575,64 @@ export type WebappRbacConfig = {
    */
   accessCacheTtlMs?: number;
 };
+
+export type PieceworkDetailZauru = {
+  id: number;
+  piecework_id: number;
+  employee_id: number;
+  piecework_type_id: number;
+  piecework_type_name?: string | null;
+  piecework_type_measurement_unit?: string | null;
+  quantity: number;
+  value?: number | string | null;
+  reference?: string | null;
+  payroll_id?: number | null;
+  includes_bonus?: boolean | null;
+  overtime?: boolean | null;
+  force_whole_week_bonuses_with_other_bonused_piecework_types?: boolean | null;
+  entity_id?: number | null;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type PieceworkZauru = {
+  id: number;
+  zid: number;
+  date: string;
+  notes: string | null;
+  paid: boolean;
+  paid_at?: string | null;
+  value?: number | string | null;
+  supervisor_id: number;
+  agency_id: number;
+  entity_id?: number;
+  creator_id?: number;
+  updater_id?: number;
+  piecework_details_count?: number;
+  created_at?: string;
+  updated_at?: string;
+  piecework_details?: PieceworkDetailZauru[];
+};
+
+export type PieceworkDetailAttributes = {
+  id?: number;
+  _destroy?: "1";
+  employee_id?: number;
+  piecework_type_id?: number;
+  quantity?: number;
+  reference?: string;
+};
+
+export type CreatePieceworkBody = {
+  supervisor_id: number;
+  date: string;
+  notes: string;
+  piecework_details?: PieceworkDetailAttributes[];
+};
+
+export type UpdatePieceworkBody = {
+  notes?: string;
+  date?: string;
+  supervisor_id?: number;
+  piecework_details?: PieceworkDetailAttributes[];
+};
