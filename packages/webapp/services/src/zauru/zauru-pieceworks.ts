@@ -23,38 +23,6 @@ function toPieceworkPayload(body: CreatePieceworkBody | UpdatePieceworkBody) {
 }
 
 /**
- * GET /payroll/unpaid_pieceworks.json — destajos sin pagar, opcionalmente de una agencia.
- */
-export async function getUnpaidPieceworks(
-  headers: any,
-  filters: { agency?: number | string } = {},
-): Promise<AxiosUtilsResponse<PieceworkZauru[]>> {
-  return handlePossibleAxiosErrors(async () => {
-    const response = await httpZauru.get<{ pieceworks: PieceworkZauru[] }>(
-      `/payroll/unpaid_pieceworks.json`,
-      { headers, params: filters },
-    );
-    return response.data.pieceworks;
-  });
-}
-
-/**
- * GET /payroll/unpaid_pieceworks/:id.json — destajo con sus `piecework_details`.
- */
-export async function getPiecework(
-  headers: any,
-  id: number | string,
-): Promise<AxiosUtilsResponse<PieceworkZauru>> {
-  return handlePossibleAxiosErrors(async () => {
-    const response = await httpZauru.get<PieceworkZauru>(
-      `/payroll/unpaid_pieceworks/${id}.json`,
-      { headers },
-    );
-    return response.data;
-  });
-}
-
-/**
  * POST /payroll/unpaid_pieceworks.json
  */
 export async function createPiecework(
