@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.24.22](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.24.21...@zauru-sdk/components@6.24.22) (2026-12-23)
+
+**Note:** Version bump only for package @zauru-sdk/components
+
+
+
+
+
 ## [6.24.21](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/components@6.24.20...@zauru-sdk/components@6.24.21) (2026-12-23)
 
 **Note:** Version bump only for package @zauru-sdk/components

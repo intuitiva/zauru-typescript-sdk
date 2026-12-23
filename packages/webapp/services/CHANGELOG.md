@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.50.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.50.0...@zauru-sdk/services@6.50.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* quitar las lecturas REST de destajos; las lecturas salen de App Sync ([6273306](https://github.com/intuitiva/zauru-typescript-sdk/commit/627330695e7594a1666288b46035edfa4b2d8d7b))
+
+
+
+
+
 # [6.50.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.49.0...@zauru-sdk/services@6.50.0) (2026-12-23)
 
 
