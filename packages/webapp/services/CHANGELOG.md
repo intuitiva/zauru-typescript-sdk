@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.50.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.49.0...@zauru-sdk/services@6.50.0) (2026-12-23)
+
+
+### Features
+
+* agregar funciones REST de destajos (unpaid_pieceworks) ([ee279f1](https://github.com/intuitiva/zauru-typescript-sdk/commit/ee279f17c624a1785569aac1c87683e361eaa70d))
+
+
+
+
+
 # [6.49.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.48.0...@zauru-sdk/services@6.49.0) (2026-12-22)
 
 
