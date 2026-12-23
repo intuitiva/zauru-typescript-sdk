@@ -1,15 +1,5 @@
 import { AxiosUtilsResponse, CreatePieceworkBody, PieceworkZauru, UpdatePieceworkBody } from "@zauru-sdk/types";
 /**
- * GET /payroll/unpaid_pieceworks.json — destajos sin pagar, opcionalmente de una agencia.
- */
-export declare function getUnpaidPieceworks(headers: any, filters?: {
-    agency?: number | string;
-}): Promise<AxiosUtilsResponse<PieceworkZauru[]>>;
-/**
- * GET /payroll/unpaid_pieceworks/:id.json — destajo con sus `piecework_details`.
- */
-export declare function getPiecework(headers: any, id: number | string): Promise<AxiosUtilsResponse<PieceworkZauru>>;
-/**
  * POST /payroll/unpaid_pieceworks.json
  */
 export declare function createPiecework(headers: any, body: CreatePieceworkBody): Promise<AxiosUtilsResponse<PieceworkZauru>>;

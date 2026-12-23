@@ -15,24 +15,6 @@ function toPieceworkPayload(body) {
     };
 }
 /**
- * GET /payroll/unpaid_pieceworks.json — destajos sin pagar, opcionalmente de una agencia.
- */
-export async function getUnpaidPieceworks(headers, filters = {}) {
-    return handlePossibleAxiosErrors(async () => {
-        const response = await httpZauru.get(`/payroll/unpaid_pieceworks.json`, { headers, params: filters });
-        return response.data.pieceworks;
-    });
-}
-/**
- * GET /payroll/unpaid_pieceworks/:id.json — destajo con sus `piecework_details`.
- */
-export async function getPiecework(headers, id) {
-    return handlePossibleAxiosErrors(async () => {
-        const response = await httpZauru.get(`/payroll/unpaid_pieceworks/${id}.json`, { headers });
-        return response.data;
-    });
-}
-/**
  * POST /payroll/unpaid_pieceworks.json
  */
 export async function createPiecework(headers, body) {
