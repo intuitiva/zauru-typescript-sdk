@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.52.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.51.0...@zauru-sdk/services@6.52.0) (2026-12-29)
+
+
+### Bug Fixes
+
+* quitar retryReceptionObjectCreation, el reintento de Zauru no procesa la recepción ([4f35ff2](https://github.com/intuitiva/zauru-typescript-sdk/commit/4f35ff2e2d4d9f787da9179f547f3a164c51f104))
+
+
+### Features
+
+* consultar el estado contable de consolidados ([54052b6](https://github.com/intuitiva/zauru-typescript-sdk/commit/54052b60f20e1120ae33a73f1c9c0f51bb6c43c2))
+
+
+
+
+
 # [6.51.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.50.1...@zauru-sdk/services@6.51.0) (2026-12-29)
 
 

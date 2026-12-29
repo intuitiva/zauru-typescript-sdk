@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.61.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.60.0...@zauru-sdk/types@6.61.0) (2026-12-29)
+
+
+### Features
+
+* consultar el estado contable de consolidados ([54052b6](https://github.com/intuitiva/zauru-typescript-sdk/commit/54052b60f20e1120ae33a73f1c9c0f51bb6c43c2))
+
+
+
+
+
 # [6.60.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/types@6.59.0...@zauru-sdk/types@6.60.0) (2026-12-29)
 
 
