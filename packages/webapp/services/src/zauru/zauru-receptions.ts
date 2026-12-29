@@ -11,6 +11,9 @@ import {
   ReceptionGraphQL,
 } from "@zauru-sdk/types";
 import { httpZauru } from "./httpZauru.js";
+import { httpGraphQLAPI } from "./httpGraphQL.js";
+import { getGraphQLAPIHeaders } from "../common.js";
+import { getReceptionsProcessingByPurchaseOrderStringQuery } from "@zauru-sdk/graphql";
 
 /**
  * createNewReception
@@ -121,6 +124,64 @@ export async function createNewLabPurchaseOrderReception(
       {
         headers,
       }
+    );
+
+    return true;
+  });
+}
+
+export type ReceptionProcessingStatus = Pick<
+  ReceptionGraphQL,
+  "id" | "received" | "async_message"
+>;
+
+/**
+ * Zauru crea lotes, envío y asiento de una recepción en segundo plano: que la
+ * recepción exista no implica que haya terminado. `received` indica que terminó
+ * y `async_message` trae la fase en curso o el error.
+ */
+export async function getReceptionsProcessingByPurchaseOrder(
+  session: Session,
+  purchase_order_id: number
+): Promise<AxiosUtilsResponse<ReceptionProcessingStatus[]>> {
+  return handlePossibleAxiosErrors(async () => {
+    const headers = await getGraphQLAPIHeaders(session);
+    const response = await httpGraphQLAPI.post<{
+      data: { receptions: ReceptionProcessingStatus[] };
+      errors?: { message: string }[];
+    }>(
+      "",
+      {
+        query:
+          getReceptionsProcessingByPurchaseOrderStringQuery(purchase_order_id),
+      },
+      { headers }
+    );
+
+    if (response.data.errors) {
+      throw new Error(
+        `Ocurrió un error al consultar las recepciones: ${response.data.errors
+          .map((x) => x.message)
+          .join(";")}`
+      );
+    }
+
+    return response.data.data.receptions;
+  });
+}
+
+/**
+ * Pide a Zauru reintentar el procesamiento de una recepción que quedó con error.
+ * Es un GET que ejecuta una acción; Zauru la encola y responde de inmediato.
+ */
+export async function retryReceptionObjectCreation(
+  headers: any,
+  receptionId: string | number
+): Promise<AxiosUtilsResponse<boolean>> {
+  return handlePossibleAxiosErrors(async () => {
+    await httpZauru.get(
+      `/purchases/receptions/${receptionId}/retry_object_creation.json`,
+      { headers }
     );
 
     return true;

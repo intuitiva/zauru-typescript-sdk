@@ -454,6 +454,22 @@ query getBookingByPurchaseOrderAndReference {
 `;
 };
 
+/**
+ * Estado del procesamiento asíncrono (lotes, envío, asiento) de las recepciones
+ * de una orden de compra. Sin `@cached`: se usa para consultar mientras cambia.
+ */
+export const getReceptionsProcessingByPurchaseOrderStringQuery = (
+  purchase_order_id: number
+) => `
+query getReceptionsProcessingByPurchaseOrder {
+  receptions(where: {purchase_order_id: {_eq: ${purchase_order_id}}, voided: {_eq: false}}) {
+    id
+    received
+    async_message
+  }
+}
+`;
+
 export const getLotsByNameStringQuery = (name: string, entity_id: number) => `
 query getLots {
     lots (limit: 100, order_by: {id: desc}, where: {entity_id: {_eq: ${entity_id}}, name: {_eq: "${name}"}}) {

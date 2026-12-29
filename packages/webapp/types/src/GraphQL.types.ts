@@ -60,6 +60,7 @@ export type ReceptionDetailsGraphQL = {
 
 export type ReceptionGraphQL = {
   id: number;
+  async_message?: string | null;
   received: boolean;
   voided: boolean;
   received_at: string;
