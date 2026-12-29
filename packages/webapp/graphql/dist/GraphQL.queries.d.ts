@@ -39,6 +39,11 @@ export declare const getShipmentsStringQuery: ({ agency_to_id, agency_from_id, s
  * the local apiCall.
  */
 export declare const getBookingByPurchaseOrderAndReferenceStringQuery: (purchaseOrderId: number | string, reference: string) => string;
+/**
+ * Estado del procesamiento asíncrono (lotes, envío, asiento) de las recepciones
+ * de una orden de compra. Sin `@cached`: se usa para consultar mientras cambia.
+ */
+export declare const getReceptionsProcessingByPurchaseOrderStringQuery: (purchase_order_id: number) => string;
 export declare const getLotsByNameStringQuery: (name: string, entity_id: number) => string;
 export declare const getLotStocksByAgencyIdStringQuery: (agency_id: number) => string;
 export declare const getSerialsStringQuery: (filters: {

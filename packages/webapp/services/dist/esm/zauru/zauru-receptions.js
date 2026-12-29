@@ -1,5 +1,8 @@
 import { arrayToObject, getDatePickerCurrentDate, handlePossibleAxiosErrors, } from "@zauru-sdk/common";
 import { httpZauru } from "./httpZauru.js";
+import { httpGraphQLAPI } from "./httpGraphQL.js";
+import { getGraphQLAPIHeaders } from "../common.js";
+import { getReceptionsProcessingByPurchaseOrderStringQuery } from "@zauru-sdk/graphql";
 export async function createNewReception(headers, body, purchase_order_id) {
     return handlePossibleAxiosErrors(async () => {
         const sendBody = {
@@ -65,6 +68,35 @@ export async function createNewLabPurchaseOrderReception(headers, session, body)
         await httpZauru.post(`/purchases/purchase_orders/${body.id}/receptions.json`, sendBody, {
             headers,
         });
+        return true;
+    });
+}
+/**
+ * Zauru crea lotes, envío y asiento de una recepción en segundo plano: que la
+ * recepción exista no implica que haya terminado. `received` indica que terminó
+ * y `async_message` trae la fase en curso o el error.
+ */
+export async function getReceptionsProcessingByPurchaseOrder(session, purchase_order_id) {
+    return handlePossibleAxiosErrors(async () => {
+        const headers = await getGraphQLAPIHeaders(session);
+        const response = await httpGraphQLAPI.post("", {
+            query: getReceptionsProcessingByPurchaseOrderStringQuery(purchase_order_id),
+        }, { headers });
+        if (response.data.errors) {
+            throw new Error(`Ocurrió un error al consultar las recepciones: ${response.data.errors
+                .map((x) => x.message)
+                .join(";")}`);
+        }
+        return response.data.data.receptions;
+    });
+}
+/**
+ * Pide a Zauru reintentar el procesamiento de una recepción que quedó con error.
+ * Es un GET que ejecuta una acción; Zauru la encola y responde de inmediato.
+ */
+export async function retryReceptionObjectCreation(headers, receptionId) {
+    return handlePossibleAxiosErrors(async () => {
+        await httpZauru.get(`/purchases/receptions/${receptionId}/retry_object_creation.json`, { headers });
         return true;
     });
 }
