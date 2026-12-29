@@ -90,13 +90,3 @@ export async function getReceptionsProcessingByPurchaseOrder(session, purchase_o
         return response.data.data.receptions;
     });
 }
-/**
- * Pide a Zauru reintentar el procesamiento de una recepción que quedó con error.
- * Es un GET que ejecuta una acción; Zauru la encola y responde de inmediato.
- */
-export async function retryReceptionObjectCreation(headers, receptionId) {
-    return handlePossibleAxiosErrors(async () => {
-        await httpZauru.get(`/purchases/receptions/${receptionId}/retry_object_creation.json`, { headers });
-        return true;
-    });
-}

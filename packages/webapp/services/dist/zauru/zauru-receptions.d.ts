@@ -32,8 +32,3 @@ export type ReceptionProcessingStatus = Pick<ReceptionGraphQL, "id" | "received"
  * y `async_message` trae la fase en curso o el error.
  */
 export declare function getReceptionsProcessingByPurchaseOrder(session: Session, purchase_order_id: number): Promise<AxiosUtilsResponse<ReceptionProcessingStatus[]>>;
-/**
- * Pide a Zauru reintentar el procesamiento de una recepción que quedó con error.
- * Es un GET que ejecuta una acción; Zauru la encola y responde de inmediato.
- */
-export declare function retryReceptionObjectCreation(headers: any, receptionId: string | number): Promise<AxiosUtilsResponse<boolean>>;
