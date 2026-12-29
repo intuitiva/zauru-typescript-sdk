@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.51.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.50.1...@zauru-sdk/services@6.51.0) (2026-12-29)
+
+
+### Features
+
+* consultar y reintentar el procesamiento de una recepción ([c6198c6](https://github.com/intuitiva/zauru-typescript-sdk/commit/c6198c646c64bfb7e5bfb072828f948873d0b721))
+
+
+
+
+
 ## [6.50.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.50.0...@zauru-sdk/services@6.50.1) (2026-12-23)
 
 

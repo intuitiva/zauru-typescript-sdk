@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [6.29.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/graphql@6.28.0...@zauru-sdk/graphql@6.29.0) (2026-12-29)
+
+
+### Features
+
+* consultar y reintentar el procesamiento de una recepción ([c6198c6](https://github.com/intuitiva/zauru-typescript-sdk/commit/c6198c646c64bfb7e5bfb072828f948873d0b721))
+
+
+
+
+
 # [6.28.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/graphql@6.27.1...@zauru-sdk/graphql@6.28.0) (2026-12-22)
 
 
