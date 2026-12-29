@@ -2810,3 +2810,47 @@ query getTagByName {
   }
 }
 `;
+
+const positiveIdList = (ids: Array<number | string>) => {
+  const valid = ids
+    .map((id) => Number(id))
+    .filter((id) => Number.isFinite(id) && id > 0);
+  return valid.length ? valid.join(",") : "0";
+};
+
+/** Consolidados con su partida, sus OCs y las recepciones vigentes de cada una. */
+export const getConsolidateAccountingStatesStringQuery = (
+  consolidateIds: Array<number | string>,
+) => `
+query getConsolidateAccountingStates {
+  consolidates(where: { id: { _in: [${positiveIdList(consolidateIds)}] } }) {
+    id
+    name
+    created_at
+    electronic_tax_document
+    entry_consolidates {
+      entry_id
+    }
+    purchase_orders {
+      id
+      total
+      receptions(where: { voided: { _eq: false }, received: { _eq: true } }) {
+        id
+      }
+    }
+  }
+}
+`;
+
+export const getEntriesByReceptionIdsStringQuery = (
+  receptionIds: Array<number | string>,
+) => `
+query getEntriesByReceptionIds {
+  entries(where: { reception_id: { _in: [${positiveIdList(receptionIds)}] } }) {
+    id
+    zid
+    amount
+    reception_id
+  }
+}
+`;

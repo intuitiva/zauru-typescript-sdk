@@ -417,6 +417,20 @@ export type ConsolidateGraphQL = {
   purchase_orders: PurchaseOrderGraphQL[];
 };
 
+/** Consolidado con lo necesario para saber si su contabilidad quedó completa. */
+export type ConsolidateAccountingStateGraphQL = {
+  id: number;
+  name: string;
+  created_at: string;
+  electronic_tax_document: string | null;
+  /** Partida propia del consolidado; `null` si no se llegó a crear. */
+  entry_id: number | null;
+  purchase_order_ids: number[];
+  total: number;
+  /** Partidas de recepción que el consolidado debía haber reemplazado. */
+  reception_entries: { id: number; zid: number; amount: number }[];
+};
+
 export type EmployeeGraphQL = {
   id: number;
   name: string;
