@@ -244,3 +244,6 @@ export declare const getItemByCodeStringQuery: (code: string) => string;
 export declare const getPurchaseOrdersByConsolidateIdsStringQuery: (consolidateIds: Array<number | string>) => string;
 /** Tags de la entidad seleccionada, por nombre exacto. */
 export declare const getTagByNameStringQuery: (name: string) => string;
+/** Consolidados con su partida, sus OCs y las recepciones vigentes de cada una. */
+export declare const getConsolidateAccountingStatesStringQuery: (consolidateIds: Array<number | string>) => string;
+export declare const getEntriesByReceptionIdsStringQuery: (receptionIds: Array<number | string>) => string;

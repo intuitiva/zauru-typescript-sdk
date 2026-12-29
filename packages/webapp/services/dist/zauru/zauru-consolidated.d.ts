@@ -1,5 +1,5 @@
 import type { Session } from "@remix-run/node";
-import { AxiosUtilsResponse, ConsolidateGraphQL, GeneratePDFBody, NewConsolidatedBody, PDFResult } from "@zauru-sdk/types";
+import { AxiosUtilsResponse, ConsolidateAccountingStateGraphQL, ConsolidateGraphQL, GeneratePDFBody, NewConsolidatedBody, PDFResult } from "@zauru-sdk/types";
 /**
  *
  * @param headers
@@ -35,3 +35,8 @@ export declare const getConsolidatesBetweenDates: (session: Session, dates: {
     startDate: string;
     endDate: string;
 }) => Promise<AxiosUtilsResponse<ConsolidateGraphQL[]>>;
+/**
+ * Estado contable de consolidados: si tienen partida y qué partidas de
+ * recepción siguen vivas. Sirve para detectar los que quedaron a medias.
+ */
+export declare const getConsolidateAccountingStates: (session: Session, consolidateIds: Array<number | string>) => Promise<AxiosUtilsResponse<ConsolidateAccountingStateGraphQL[]>>;

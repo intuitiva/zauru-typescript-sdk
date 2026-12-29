@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getPaymentByIdStringQuery = exports.getPaymentTermByIdStringQuery = exports.getPaymentMethodsStringQuery = exports.getPaymentTermsStringQuery = exports.getSuggestedPricesStringQuery = exports.getCurrenciesStringQuery = exports.getInvoiceFormSubmissionsByInvoiceIdStringQuery = exports.getCaseFormSubmissionsByCaseIdStringQuery = exports.getLastInvoiceFormSubmissionStringQuery = exports.getInvoiceFormSubmissionsByAgencyIdStringQuery = exports.getFormSubmissionByIdStringQuery = exports.getMyCaseFormSubmissionsStringQuery = exports.getFormsByDocumentTypeStringQuery = exports.getFormsStringQuery = exports.getFormByNameStringQuery = exports.getAllFormsStringQuery = exports.getItemByNameStringQuery = exports.getBundleByNameStringQuery = exports.getBundlesByItemCategoryIdStringQuery = exports.getEmployeesByAgencyIdStringQuery = exports.getEmployeesStringQuery = exports.getEmployeeProfileStringQuery = exports.getConsolidatesBetweenDatesStringQuery = exports.getItemsBySuperCategoryStringQuery = exports.getItemsStringQuery = exports.getItemsByCategoryStringQuery = exports.getItemCategoryByIdStringQuery = exports.getSuperCategoryByIdStringQuery = exports.getPayeeByIdStringQuery = exports.getClientCategoriesStringQuery = exports.getProviderCategoriesStringQuery = exports.getPayeeCategoriesStringQuery = exports.getPayeeCategoriesByNotesMatchStringQuery = exports.getPayeeCategoryByIdStringQuery = exports.getWebAppRowsByWebAppTableIdStringQuery = exports.getWebAppTableByIdStringQuery = exports.getWebAppRowStringQuery = exports.getAgenciesStringQuery = exports.getProvidersStringQuery = exports.getPayeesStringQuery = exports.getPurchaseOrdersBetweenDatesStringQuery = exports.getSerialsStringQuery = exports.getLotStocksByAgencyIdStringQuery = exports.getLotsByNameStringQuery = exports.getReceptionsProcessingByPurchaseOrderStringQuery = exports.getBookingByPurchaseOrderAndReferenceStringQuery = exports.getShipmentsStringQuery = exports.getPurchaseOrderStringQuery = exports.getPurchaseOrderByIdNumberStringQuery = exports.getLast100ReceptionsStringQuery = void 0;
-exports.getTagByNameStringQuery = exports.getPurchaseOrdersByConsolidateIdsStringQuery = exports.getItemByCodeStringQuery = exports.getDischargeByIdStringQuery = exports.getDischargesByReferenceStringQuery = exports.getDischargesByReceiptsQuery = exports.getDischargeMethodsStringQuery = exports.getDischargeDetailsByPurchaseOrderIdsStringQuery = exports.getPurchaseOrdersByIdsStringQuery = exports.getPurchaseOrdersByReferenceStringQuery = exports.getProductionWorkOrderStringQuery = exports.getActivePrintTemplatesByOperationStringQuery = exports.getPrintTemplatesStringQuery = exports.getCasesStringQuery = exports.getInvoicesByAgencyIdStringQuery = exports.getInvoicesStringQuery = void 0;
+exports.getEntriesByReceptionIdsStringQuery = exports.getConsolidateAccountingStatesStringQuery = exports.getTagByNameStringQuery = exports.getPurchaseOrdersByConsolidateIdsStringQuery = exports.getItemByCodeStringQuery = exports.getDischargeByIdStringQuery = exports.getDischargesByReferenceStringQuery = exports.getDischargesByReceiptsQuery = exports.getDischargeMethodsStringQuery = exports.getDischargeDetailsByPurchaseOrderIdsStringQuery = exports.getPurchaseOrdersByIdsStringQuery = exports.getPurchaseOrdersByReferenceStringQuery = exports.getProductionWorkOrderStringQuery = exports.getActivePrintTemplatesByOperationStringQuery = exports.getPrintTemplatesStringQuery = exports.getCasesStringQuery = exports.getInvoicesByAgencyIdStringQuery = exports.getInvoicesStringQuery = void 0;
 const getLast100ReceptionsStringQuery = (agency_id) => {
     const conditions = ["voided: {_eq: false}"];
     if (agency_id) {
@@ -2384,3 +2384,42 @@ query getTagByName {
 }
 `;
 exports.getTagByNameStringQuery = getTagByNameStringQuery;
+const positiveIdList = (ids) => {
+    const valid = ids
+        .map((id) => Number(id))
+        .filter((id) => Number.isFinite(id) && id > 0);
+    return valid.length ? valid.join(",") : "0";
+};
+/** Consolidados con su partida, sus OCs y las recepciones vigentes de cada una. */
+const getConsolidateAccountingStatesStringQuery = (consolidateIds) => `
+query getConsolidateAccountingStates {
+  consolidates(where: { id: { _in: [${positiveIdList(consolidateIds)}] } }) {
+    id
+    name
+    created_at
+    electronic_tax_document
+    entry_consolidates {
+      entry_id
+    }
+    purchase_orders {
+      id
+      total
+      receptions(where: { voided: { _eq: false }, received: { _eq: true } }) {
+        id
+      }
+    }
+  }
+}
+`;
+exports.getConsolidateAccountingStatesStringQuery = getConsolidateAccountingStatesStringQuery;
+const getEntriesByReceptionIdsStringQuery = (receptionIds) => `
+query getEntriesByReceptionIds {
+  entries(where: { reception_id: { _in: [${positiveIdList(receptionIds)}] } }) {
+    id
+    zid
+    amount
+    reception_id
+  }
+}
+`;
+exports.getEntriesByReceptionIdsStringQuery = getEntriesByReceptionIdsStringQuery;
