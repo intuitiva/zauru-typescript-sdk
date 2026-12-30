@@ -48,10 +48,11 @@ export async function receiveTransit(headers, body) {
             },
         };
         delete sendBody.shipment.movements;
-        await httpZauru.put(`/inventories/transits/${body.id}.json`, sendBody, {
+        const response = await httpZauru.put(`/inventories/transits/${body.id}.json`, sendBody, {
             headers,
         });
-        return true;
+        // Zauru devuelve las existencias afectadas; una versión anterior responde vacío.
+        return response.data || true;
     });
 }
 /**
