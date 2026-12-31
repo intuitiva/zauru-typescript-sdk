@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.53.1](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.53.0...@zauru-sdk/services@6.53.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* tipar el envío que devuelve la recepción de un tránsito ([cb26210](https://github.com/intuitiva/zauru-typescript-sdk/commit/cb26210d697a1d1a2f785d851cddf90ae9474e15))
+
+
+
+
+
 # [6.53.0](https://github.com/intuitiva/zauru-typescript-sdk/compare/@zauru-sdk/services@6.52.0...@zauru-sdk/services@6.53.0) (2026-12-30)
 
 
