@@ -34,9 +34,7 @@ export declare function receiveShipment_booking(headers: any, id: string | numbe
     returnShipment: true;
 }): Promise<AxiosUtilsResponse<BookingWriteResponse>>;
 export declare function receiveShipment_booking(headers: any, id: string | number): Promise<AxiosUtilsResponse<boolean>>;
-export declare function receiveTransit(headers: any, body: Partial<ShipmentGraphQL>): Promise<AxiosUtilsResponse<true | {
-    stocks?: unknown[];
-}>>;
+export declare function receiveTransit(headers: any, body: Partial<ShipmentGraphQL>): Promise<AxiosUtilsResponse<true | BookingWriteResponse>>;
 /**
  * despacharShipment_booking
  * Esta función cambia el atributo 'shipment' de los envíos a 'true', lo que indica que el envío está en tránsito.

@@ -51,7 +51,7 @@ export async function receiveTransit(headers, body) {
         const response = await httpZauru.put(`/inventories/transits/${body.id}.json`, sendBody, {
             headers,
         });
-        // Zauru devuelve las existencias afectadas; una versión anterior responde vacío.
+        // Zauru devuelve el envío con sus existencias; una versión anterior responde vacío.
         return response.data || true;
     });
 }
