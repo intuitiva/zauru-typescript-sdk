@@ -103,7 +103,7 @@ export async function receiveShipment_booking(
 export async function receiveTransit(
   headers: any,
   body: Partial<ShipmentGraphQL>,
-): Promise<AxiosUtilsResponse<true | { stocks?: unknown[] }>> {
+): Promise<AxiosUtilsResponse<true | BookingWriteResponse>> {
   return handlePossibleAxiosErrors(async () => {
     const sendBody: any = {
       shipment: {
@@ -122,7 +122,7 @@ export async function receiveTransit(
       },
     );
 
-    // Zauru devuelve las existencias afectadas; una versión anterior responde vacío.
+    // Zauru devuelve el envío con sus existencias; una versión anterior responde vacío.
     return response.data || true;
   });
 }
